@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Document, Page } from 'react-pdf';
-import configurePDFWorker from '../../utils/pdfWorkerConfig';
+import { pdfjs } from 'react-pdf';
 
-// Configure the PDF worker once
-configurePDFWorker();
+pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+console.log('pdfjs.version', pdfjs.version);
+
 
 const FilePreview = ({ file, url, fileName, onClose }) => {
   const [previewContent, setPreviewContent] = useState(null);
