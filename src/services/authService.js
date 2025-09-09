@@ -1,4 +1,3 @@
-// src/services/authService.js
 import {
   auth,
   googleProvider,
@@ -9,7 +8,22 @@ import {
   signInWithPopup,
   sendPasswordResetEmail,
   signOut,
+  setPersistence,
+  browserLocalPersistence
 } from "firebase/auth";
+
+// Set default persistence to local (keeps user logged in)
+const setDefaultPersistence = async () => {
+  try {
+    await setPersistence(auth, browserLocalPersistence);
+    console.log("Default persistence set to local");
+  } catch (error) {
+    console.error("Error setting default persistence:", error);
+  }
+};
+
+// Initialize default persistence
+setDefaultPersistence();
 
 // Register with email & password (no email verification)
 export const registerUser = async (email, password) => {

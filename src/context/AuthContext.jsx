@@ -1,4 +1,3 @@
-// src/context/AuthContext.jsx
 import React, { createContext, useEffect, useState } from "react";
 import { auth } from "../services/firebase";
 import { onAuthStateChanged } from "firebase/auth";
@@ -8,14 +7,16 @@ export const AuthContext = createContext();
 export const AuthProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [authReady, setAuthReady] = useState(false); // Add this
+  const [authReady, setAuthReady] = useState(false);
 
   useEffect(() => {
+    console.log("Setting up auth state listener...");
+    
     const unsubscribe = onAuthStateChanged(auth, (user) => {
-      console.log("Auth state changed:", user ? user.uid : "No user");
+      console.log("Auth state changed:", user ? `Logged in as ${user.email}` : "Not logged in");
       setCurrentUser(user);
       setLoading(false);
-      setAuthReady(true); // Auth is ready
+      setAuthReady(true);
     });
 
     // Set a timeout to ensure auth is checked
@@ -25,7 +26,7 @@ export const AuthProvider = ({ children }) => {
         setLoading(false);
         setAuthReady(true);
       }
-    }, 3000); // 3 second timeout
+    }, 5000); // 5 second timeout
 
     return () => {
       unsubscribe();
@@ -49,7 +50,7 @@ export const AuthProvider = ({ children }) => {
   }
 
   return (
-    <AuthContext.Provider value={{ currentUser, authReady }}>
+    <AuthContext.Provider value={{ currentUser, authReady, loading }}>
       {children}
     </AuthContext.Provider>
   );
