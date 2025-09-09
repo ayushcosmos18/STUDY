@@ -1,0 +1,569 @@
+// src/pages/auth/Register.jsx
+import React, { useState } from "react";
+import { registerUser } from "../../services/authService";
+import { saveUserProfile } from "../../services/userService";
+import { Link, useNavigate } from "react-router-dom";
+
+const initialFormStep1 = { email: "", password: "", confirmPassword: "" };
+const initialFormStep2 = {
+  institution: "",
+  studentType: "", // New field to distinguish between college/school
+  academicYear: "",
+  schoolClass: "", // New field for school students
+  subjectInterests: "",
+};
+
+// Tooltip component for field descriptions
+const FieldTooltip = ({ description }) => {
+  const [isVisible, setIsVisible] = useState(false);
+
+  return (
+    <div className="relative inline-block ml-2">
+      <button
+        type="button"
+        className="w-4 h-4 bg-gray-300 hover:bg-gray-400 text-gray-600 hover:text-gray-800 rounded-full flex items-center justify-center text-xs font-medium transition-colors duration-200"
+        onMouseEnter={() => setIsVisible(true)}
+        onMouseLeave={() => setIsVisible(false)}
+        onClick={() => setIsVisible(!isVisible)}
+      >
+        ?
+      </button>
+      {isVisible && (
+        <div className="absolute z-10 w-64 p-3 bg-gray-800 text-white text-sm rounded-lg shadow-lg -top-2 left-6 transform -translate-y-full">
+          <div className="absolute top-full left-2 transform -translate-x-1/2">
+            <div className="border-4 border-transparent border-t-gray-800"></div>
+          </div>
+          {description}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default function Register() {
+  const [step, setStep] = useState(1);
+  const [formStep1, setFormStep1] = useState(initialFormStep1);
+  const [formStep2, setFormStep2] = useState(initialFormStep2);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [registrationComplete, setRegistrationComplete] = useState(false);
+
+  const navigate = useNavigate();
+
+  const validateStep1 = () => {
+    if (!formStep1.email || !formStep1.password || !formStep1.confirmPassword)
+      return false;
+    if (formStep1.password !== formStep1.confirmPassword) return false;
+    if (formStep1.password.length < 6) return false;
+    return true;
+  };
+
+  const handleStep1Submit = (e) => {
+    e.preventDefault();
+    if (!validateStep1()) {
+      setError(
+        "Please fill all fields, ensure passwords match, and password is at least 6 characters."
+      );
+      return;
+    }
+    setError("");
+    setStep(2);
+  };
+
+  const handleStep2Submit = async (e) => {
+    e.preventDefault();
+    
+    // Validation based on student type
+    const isSchoolStudent = formStep2.studentType === "school";
+    const requiredFields = [
+      formStep2.institution,
+      formStep2.studentType,
+      formStep2.subjectInterests,
+    ];
+    
+    if (isSchoolStudent) {
+      requiredFields.push(formStep2.schoolClass);
+    } else {
+      requiredFields.push(formStep2.academicYear);
+    }
+    
+    if (requiredFields.some(field => !field)) {
+      setError("Please fill all the fields.");
+      return;
+    }
+
+    setError("");
+    setLoading(true);
+
+    try {
+      console.log("Creating Firebase user...");
+      // Step 1: Create Firebase user
+      const userCredential = await registerUser(
+        formStep1.email,
+        formStep1.password
+      );
+      console.log("User created:", userCredential.user.uid);
+
+      // Prepare user profile data
+      const profileData = {
+        email: formStep1.email,
+        institution: formStep2.institution,
+        studentType: formStep2.studentType,
+        subjectInterests: formStep2.subjectInterests,
+        displayName: userCredential.user.email.split("@")[0],
+        fullName: userCredential.user.email.split("@")[0],
+        profileCreated: true,
+        emailVerified: true, // Set as true since we're not requiring verification
+        registeredAt: new Date(),
+      };
+
+      // Add appropriate academic level field
+      if (isSchoolStudent) {
+        profileData.schoolClass = formStep2.schoolClass;
+      } else {
+        profileData.academicYear = formStep2.academicYear;
+      }
+
+      // Step 2: Save user profile to Firestore
+      console.log("Saving user profile...");
+      await saveUserProfile(userCredential.user.uid, profileData);
+
+      console.log("Registration completed successfully");
+      setLoading(false);
+      setRegistrationComplete(true);
+    } catch (err) {
+      console.error("Registration error details:", err);
+      setLoading(false);
+
+      // Better error handling
+      if (err.code === "auth/too-many-requests") {
+        setError(
+          "Registration temporarily unavailable. Please wait a few minutes and try again."
+        );
+      } else if (err.code === "auth/email-already-in-use") {
+        setError(
+          "This email is already registered. Please use a different email or try logging in."
+        );
+      } else if (err.code === "auth/weak-password") {
+        setError("Password is too weak. Please use at least 6 characters.");
+      } else if (err.code === "auth/invalid-email") {
+        setError("Please enter a valid email address.");
+      } else {
+        setError(`Registration failed: ${err.message}`);
+      }
+    }
+  };
+
+  // Reset academic fields when student type changes
+  const handleStudentTypeChange = (value) => {
+    setFormStep2({
+      ...formStep2,
+      studentType: value,
+      academicYear: "",
+      schoolClass: "",
+    });
+  };
+
+  // Show success message and redirect to login after successful registration
+  if (registrationComplete) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center p-8">
+        <div className="w-full max-w-lg">
+          <div className="card p-12 text-center">
+            {/* Success Icon */}
+            <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+              <svg
+                className="w-10 h-10 text-green-600"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+            </div>
+
+            <h2 className="text-2xl font-bold text-gray-800 mb-4">
+              Account Created Successfully!
+            </h2>
+            <p className="text-gray-600 mb-6">
+              Welcome to Study Vault, <strong>{formStep1.email}</strong>! 
+              Your account has been created and you can now log in to access all features.
+            </p>
+
+            <div className="bg-green-50 border border-green-200 rounded-2xl p-4 mb-6">
+              <p className="text-green-800 text-sm">
+                <strong>What's next?</strong><br />
+                Click "Go to Login" to sign in and start sharing study materials with fellow students!
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              <button
+                onClick={() => navigate("/login")}
+                className="btn-primary w-full"
+              >
+                Go to Login Page
+              </button>
+
+              <p className="text-sm text-gray-500">
+                Want to create another account?{" "}
+                <button
+                  onClick={() => {
+                    setRegistrationComplete(false);
+                    setStep(1);
+                    setFormStep1(initialFormStep1);
+                    setFormStep2(initialFormStep2);
+                  }}
+                  className="text-cyan-600 hover:underline"
+                >
+                  Register Again
+                </button>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center p-8">
+      <div className="w-full max-w-lg">
+        {/* Header */}
+        <div className="text-center mb-12">
+          <div className="flex items-center justify-center mb-8">
+            <div className="w-16 h-16 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-3xl flex items-center justify-center">
+              <span className="text-white font-bold text-3xl">S</span>
+            </div>
+          </div>
+          <h2 className="text-4xl font-poppins font-bold text-gray-800 mb-4">
+            Create your account
+          </h2>
+          <p className="text-xl text-gray-600">
+            Join thousands of students already using Study Vault
+          </p>
+        </div>
+
+        {/* Progress Indicator */}
+        <div className="flex items-center justify-center mb-12">
+          <div className="flex items-center space-x-6">
+            <div
+              className={`w-10 h-10 rounded-full flex items-center justify-center text-base font-medium transition-colors duration-300 ${
+                step >= 1
+                  ? "bg-cyan-500 text-white"
+                  : "bg-gray-200 text-gray-600"
+              }`}
+            >
+              1
+            </div>
+            <div
+              className={`w-16 h-1 transition-colors duration-300 ${
+                step >= 2 ? "bg-cyan-500" : "bg-gray-200"
+              }`}
+            ></div>
+            <div
+              className={`w-10 h-10 rounded-full flex items-center justify-center text-base font-medium transition-colors duration-300 ${
+                step >= 2
+                  ? "bg-cyan-500 text-white"
+                  : "bg-gray-200 text-gray-600"
+              }`}
+            >
+              2
+            </div>
+          </div>
+        </div>
+
+        {/* Register Form */}
+        <div className="card p-12">
+          {error && (
+            <div className="bg-red-50 border border-red-200 text-red-700 px-6 py-4 rounded-2xl mb-8">
+              {error}
+            </div>
+          )}
+
+          {step === 1 && (
+            <div>
+              <h3 className="text-2xl font-semibold text-gray-800 mb-8 text-center">
+                Account Information
+              </h3>
+              <form onSubmit={handleStep1Submit} className="space-y-8">
+                <div className="space-y-3">
+                  <label className="block text-base font-medium text-gray-700">
+                    Email Address *
+                  </label>
+                  <input
+                    type="email"
+                    placeholder="Enter your email"
+                    className="input-field"
+                    value={formStep1.email}
+                    onChange={(e) =>
+                      setFormStep1({ ...formStep1, email: e.target.value })
+                    }
+                    required
+                  />
+                </div>
+                <div className="space-y-3">
+                  <label className="block text-base font-medium text-gray-700">
+                    Password *
+                  </label>
+                  <input
+                    type="password"
+                    placeholder="Create a password (min 6 characters)"
+                    className="input-field"
+                    value={formStep1.password}
+                    onChange={(e) =>
+                      setFormStep1({ ...formStep1, password: e.target.value })
+                    }
+                    required
+                    minLength={6}
+                  />
+                </div>
+                <div className="space-y-3">
+                  <label className="block text-base font-medium text-gray-700">
+                    Confirm Password *
+                  </label>
+                  <input
+                    type="password"
+                    placeholder="Confirm your password"
+                    className="input-field"
+                    value={formStep1.confirmPassword}
+                    onChange={(e) =>
+                      setFormStep1({
+                        ...formStep1,
+                        confirmPassword: e.target.value,
+                      })
+                    }
+                    required
+                  />
+                </div>
+
+                {/* Password validation hints */}
+                <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4">
+                  <p className="text-blue-800 text-sm">
+                    <strong>Password Requirements:</strong>
+                    <br />
+                    • At least 6 characters
+                    <br />• Passwords must match
+                  </p>
+                </div>
+
+                <button
+                  type="submit"
+                  className="btn-primary w-full text-lg mt-8"
+                >
+                  Continue to Step 2
+                </button>
+              </form>
+            </div>
+          )}
+
+          {step === 2 && (
+            <div>
+              <h3 className="text-2xl font-semibold text-gray-800 mb-8 text-center">
+                Academic Information
+              </h3>
+              <form onSubmit={handleStep2Submit} className="space-y-8">
+                <div className="space-y-3">
+                  <div className="flex items-center">
+                    <label className="block text-base font-medium text-gray-700">
+                      Institution *
+                    </label>
+                    <FieldTooltip 
+                      description="Enter the full name of your school, university, or college. This helps us connect you with students from your institution and provide relevant academic resources."
+                    />
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="Your school, university or college name"
+                    className="input-field"
+                    value={formStep2.institution}
+                    onChange={(e) =>
+                      setFormStep2({
+                        ...formStep2,
+                        institution: e.target.value,
+                      })
+                    }
+                    required
+                  />
+                </div>
+
+                <div className="space-y-3">
+                  <div className="flex items-center">
+                    <label className="block text-base font-medium text-gray-700">
+                      Student Type *
+                    </label>
+                    <FieldTooltip 
+                      description="Select whether you're a school student (K-12) or college/university student. This helps us customize the experience and content for your education level."
+                    />
+                  </div>
+                  <select
+                    className="input-field"
+                    value={formStep2.studentType}
+                    onChange={(e) => handleStudentTypeChange(e.target.value)}
+                    required
+                  >
+                    <option value="">Select student type</option>
+                    <option value="school">School Student (K-12)</option>
+                    <option value="college">College/University Student</option>
+                  </select>
+                </div>
+
+                {/* Conditional Academic Level Field */}
+                {formStep2.studentType === "school" && (
+                  <div className="space-y-3">
+                    <div className="flex items-center">
+                      <label className="block text-base font-medium text-gray-700">
+                        Class/Grade *
+                      </label>
+                      <FieldTooltip 
+                        description="Select your current class or grade level. This helps us provide age-appropriate study materials and connect you with classmates."
+                      />
+                    </div>
+                    <select
+                      className="input-field"
+                      value={formStep2.schoolClass}
+                      onChange={(e) =>
+                        setFormStep2({
+                          ...formStep2,
+                          schoolClass: e.target.value,
+                        })
+                      }
+                      required
+                    >
+                      <option value="">Select your class</option>
+                      <option value="1st Grade">1st Grade</option>
+                      <option value="2nd Grade">2nd Grade</option>
+                      <option value="3rd Grade">3rd Grade</option>
+                      <option value="4th Grade">4th Grade</option>
+                      <option value="5th Grade">5th Grade</option>
+                      <option value="6th Grade">6th Grade</option>
+                      <option value="7th Grade">7th Grade</option>
+                      <option value="8th Grade">8th Grade</option>
+                      <option value="9th Grade">9th Grade</option>
+                      <option value="10th Grade">10th Grade</option>
+                      <option value="11th Grade">11th Grade</option>
+                      <option value="12th Grade">12th Grade</option>
+                    </select>
+                  </div>
+                )}
+
+                {formStep2.studentType === "college" && (
+                  <div className="space-y-3">
+                    <div className="flex items-center">
+                      <label className="block text-base font-medium text-gray-700">
+                        Academic Year *
+                      </label>
+                      <FieldTooltip 
+                        description="Select your current year of study. This helps us recommend study materials appropriate for your academic level and connect you with peers at a similar stage."
+                      />
+                    </div>
+                    <select
+                      className="input-field"
+                      value={formStep2.academicYear}
+                      onChange={(e) =>
+                        setFormStep2({
+                          ...formStep2,
+                          academicYear: e.target.value,
+                        })
+                      }
+                      required
+                    >
+                      <option value="">Select your year</option>
+                      <option value="1st Year">1st Year</option>
+                      <option value="2nd Year">2nd Year</option>
+                      <option value="3rd Year">3rd Year</option>
+                      <option value="4th Year">4th Year</option>
+                      <option value="5th Year">5th Year</option>
+                      <option value="Graduate">Graduate</option>
+                      <option value="Masters">Masters</option>
+                      <option value="PhD">PhD</option>
+                    </select>
+                  </div>
+                )}
+                
+                <div className="space-y-3">
+                  <div className="flex items-center">
+                    <label className="block text-base font-medium text-gray-700">
+                      Subjects of Interest *
+                    </label>
+                    <FieldTooltip 
+                      description="List the subjects or fields you're studying or interested in. This helps us personalize your dashboard with relevant study materials, notes, and resources. You can always update this later in your profile settings."
+                    />
+                  </div>
+                  <input
+                    type="text"
+                    placeholder={
+                      formStep2.studentType === "school" 
+                        ? "e.g., Math, Science, English, History" 
+                        : "e.g., Computer Science, Mathematics, Physics"
+                    }
+                    className="input-field"
+                    value={formStep2.subjectInterests}
+                    onChange={(e) =>
+                      setFormStep2({
+                        ...formStep2,
+                        subjectInterests: e.target.value,
+                      })
+                    }
+                    required
+                  />
+                  <p className="text-sm text-gray-500">
+                    Separate multiple subjects with commas
+                  </p>
+                </div>
+
+                <div className="bg-green-50 border border-green-200 rounded-2xl p-4">
+                  <p className="text-green-800 text-sm">
+                    <strong>Ready to join Study Vault?</strong>
+                    <br />
+                    After clicking "Create Account", you'll be redirected to login and can start accessing all study materials immediately!
+                  </p>
+                </div>
+
+                <div className="flex space-x-4 mt-8">
+                  <button
+                    type="button"
+                    onClick={() => setStep(1)}
+                    className="btn-secondary flex-1 text-lg"
+                    disabled={loading}
+                  >
+                    Back
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="btn-primary flex-1 text-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {loading ? (
+                      <div className="flex items-center justify-center">
+                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                        Creating...
+                      </div>
+                    ) : (
+                      "Create Account"
+                    )}
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+        </div>
+
+        <p className="mt-10 text-center text-base text-gray-600">
+          Already have an account?{" "}
+          <Link
+            to="/login"
+            className="font-medium text-cyan-600 hover:text-cyan-700 transition-colors"
+          >
+            Sign in here
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+}
