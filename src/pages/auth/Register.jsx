@@ -1,5 +1,5 @@
 // src/pages/auth/Register.jsx
-//import React, { useState } from "react";
+import React, { useState } from "react";
 import { registerUser, logoutUser } from "../../services/authService";
 
 import { saveUserProfile } from "../../services/userService";
