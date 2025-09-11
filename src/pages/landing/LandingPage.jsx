@@ -1,8 +1,34 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { ROUTES } from "../../constants/routes";
+import { useAuth } from "../../hooks/useAuth";
 
 export default function LandingPage() {
+  const { currentUser, authReady } = useAuth();
+  const navigate = useNavigate();
+
+  // Redirect authenticated users to dashboard
+  useEffect(() => {
+    if (authReady && currentUser) {
+      navigate("/dashboard", { replace: true });
+    }
+  }, [currentUser, authReady, navigate]);
+
+  // Show loading screen while checking auth and user is authenticated
+  if (authReady && currentUser) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-3xl flex items-center justify-center mx-auto mb-4">
+            <span className="text-white font-bold text-2xl">S</span>
+          </div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cyan-500 mx-auto mb-4"></div>
+          <p className="text-lg text-gray-600">Redirecting to dashboard...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
       {/* Header */}
@@ -151,7 +177,7 @@ export default function LandingPage() {
             </div>
           </div>
           <div className="text-center text-gray-400 text-lg">
-            <p>© 2025 Study Vault. All rights reserved. Made with ❤️ for students.</p>
+            <p>© 2025 Study Vault. All rights reserved.</p>
           </div>
         </div>
       </footer>
