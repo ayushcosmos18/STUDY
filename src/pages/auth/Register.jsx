@@ -1,6 +1,7 @@
 // src/pages/auth/Register.jsx
-import React, { useState } from "react";
-import { registerUser } from "../../services/authService";
+//import React, { useState } from "react";
+import { registerUser, logoutUser } from "../../services/authService";
+
 import { saveUserProfile } from "../../services/userService";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -72,7 +73,7 @@ export default function Register() {
 
   const handleStep2Submit = async (e) => {
     e.preventDefault();
-    
+
     // Validation based on student type
     const isSchoolStudent = formStep2.studentType === "school";
     const requiredFields = [
@@ -80,14 +81,14 @@ export default function Register() {
       formStep2.studentType,
       formStep2.subjectInterests,
     ];
-    
+
     if (isSchoolStudent) {
       requiredFields.push(formStep2.schoolClass);
     } else {
       requiredFields.push(formStep2.academicYear);
     }
-    
-    if (requiredFields.some(field => !field)) {
+
+    if (requiredFields.some((field) => !field)) {
       setError("Please fill all the fields.");
       return;
     }
@@ -191,20 +192,36 @@ export default function Register() {
               Account Created Successfully!
             </h2>
             <p className="text-gray-600 mb-6">
-              Welcome to Study Vault, <strong>{formStep1.email}</strong>! 
-              Your account has been created and you can now log in to access all features.
+              Welcome to Study Vault, <strong>{formStep1.email}</strong>! Your
+              account has been created and you can now log in to access all
+              features.
             </p>
 
             <div className="bg-green-50 border border-green-200 rounded-2xl p-4 mb-6">
               <p className="text-green-800 text-sm">
-                <strong>What's next?</strong><br />
-                Click "Go to Login" to sign in and start sharing study materials with fellow students!
+                <strong>What's next?</strong>
+                <br />
+                Click "Go to Login" to sign in and start sharing study materials
+                with fellow students!
               </p>
             </div>
 
             <div className="space-y-4">
               <button
-                onClick={() => navigate("/login")}
+                onClick={async () => {
+                  try {
+                    // Import the logout function at the top of your file
+                    const { logoutUser } = await import(
+                      "../../services/authService"
+                    );
+                    await logoutUser();
+                    navigate("/login");
+                  } catch (error) {
+                    console.error("Error signing out:", error);
+                    // Even if logout fails, still navigate to login
+                    navigate("/login");
+                  }
+                }}
                 className="btn-primary w-full"
               >
                 Go to Login Page
@@ -373,9 +390,7 @@ export default function Register() {
                     <label className="block text-base font-medium text-gray-700">
                       Institution *
                     </label>
-                    <FieldTooltip 
-                      description="Enter the full name of your school, university, or college. This helps us connect you with students from your institution and provide relevant academic resources."
-                    />
+                    <FieldTooltip description="Enter the full name of your school, university, or college. This helps us connect you with students from your institution and provide relevant academic resources." />
                   </div>
                   <input
                     type="text"
@@ -397,9 +412,7 @@ export default function Register() {
                     <label className="block text-base font-medium text-gray-700">
                       Student Type *
                     </label>
-                    <FieldTooltip 
-                      description="Select whether you're a school student (K-12) or college/university student. This helps us customize the experience and content for your education level."
-                    />
+                    <FieldTooltip description="Select whether you're a school student (K-12) or college/university student. This helps us customize the experience and content for your education level." />
                   </div>
                   <select
                     className="input-field"
@@ -420,9 +433,7 @@ export default function Register() {
                       <label className="block text-base font-medium text-gray-700">
                         Class/Grade *
                       </label>
-                      <FieldTooltip 
-                        description="Select your current class or grade level. This helps us provide age-appropriate study materials and connect you with classmates."
-                      />
+                      <FieldTooltip description="Select your current class or grade level. This helps us provide age-appropriate study materials and connect you with classmates." />
                     </div>
                     <select
                       className="input-field"
@@ -458,9 +469,7 @@ export default function Register() {
                       <label className="block text-base font-medium text-gray-700">
                         Academic Year *
                       </label>
-                      <FieldTooltip 
-                        description="Select your current year of study. This helps us recommend study materials appropriate for your academic level and connect you with peers at a similar stage."
-                      />
+                      <FieldTooltip description="Select your current year of study. This helps us recommend study materials appropriate for your academic level and connect you with peers at a similar stage." />
                     </div>
                     <select
                       className="input-field"
@@ -485,21 +494,19 @@ export default function Register() {
                     </select>
                   </div>
                 )}
-                
+
                 <div className="space-y-3">
                   <div className="flex items-center">
                     <label className="block text-base font-medium text-gray-700">
                       Subjects of Interest *
                     </label>
-                    <FieldTooltip 
-                      description="List the subjects or fields you're studying or interested in. This helps us personalize your dashboard with relevant study materials, notes, and resources. You can always update this later in your profile settings."
-                    />
+                    <FieldTooltip description="List the subjects or fields you're studying or interested in. This helps us personalize your dashboard with relevant study materials, notes, and resources. You can always update this later in your profile settings." />
                   </div>
                   <input
                     type="text"
                     placeholder={
-                      formStep2.studentType === "school" 
-                        ? "e.g., Math, Science, English, History" 
+                      formStep2.studentType === "school"
+                        ? "e.g., Math, Science, English, History"
                         : "e.g., Computer Science, Mathematics, Physics"
                     }
                     className="input-field"
@@ -521,7 +528,9 @@ export default function Register() {
                   <p className="text-green-800 text-sm">
                     <strong>Ready to join Study Vault?</strong>
                     <br />
-                    After clicking "Create Account", you'll be redirected to login and can start accessing all study materials immediately!
+                    After clicking "Create Account", you'll be redirected to
+                    login and can start accessing all study materials
+                    immediately!
                   </p>
                 </div>
 
