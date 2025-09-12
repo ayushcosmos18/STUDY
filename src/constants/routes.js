@@ -9,5 +9,5 @@ export const ROUTES = {
   BROWSE: '/dashboard/browse',
   MY_NOTES: '/dashboard/my-notes',
   BOOKMARKS: '/dashboard/bookmarks',
-  GROUPS: '/dashboard/groups',
+  TUTORING: '/dashboard/tutoring',
 };

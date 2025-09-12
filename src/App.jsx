@@ -1,19 +1,24 @@
 // src/App.jsx
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
-import LandingPage from './pages/landing/LandingPage';
-import Login from './pages/auth/Login';
-import Register from './pages/auth/Register';
-import ForgotPassword from './pages/auth/ForgotPassword';
-import DashboardHome from './pages/dashboard/DashboardHome';
-import Upload from './pages/dashboard/Upload';
-import Browse from './pages/dashboard/Browse';
-import MyNotes from './pages/dashboard/MyNotes';
-import Bookmarks from './pages/dashboard/Bookmarks';
-import Groups from './pages/dashboard/Groups';
-import ProtectedRoute from './components/ui/ProtectedRoute';
-import { ROUTES } from './constants/routes';
+import React from "react";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
+import { AuthProvider } from "./context/AuthContext";
+import LandingPage from "./pages/landing/LandingPage";
+import Login from "./pages/auth/Login";
+import Register from "./pages/auth/Register";
+import ForgotPassword from "./pages/auth/ForgotPassword";
+import DashboardHome from "./pages/dashboard/DashboardHome";
+import Upload from "./pages/dashboard/Upload";
+import Browse from "./pages/dashboard/Browse";
+import MyNotes from "./pages/dashboard/MyNotes";
+import Bookmarks from "./pages/dashboard/Bookmarks";
+import TutoringHome from "./pages/dashboard/tutoring/TutoringHome";
+import ProtectedRoute from "./components/ui/ProtectedRoute";
+import { ROUTES } from "./constants/routes";
 
 export default function App() {
   return (
@@ -25,7 +30,7 @@ export default function App() {
           <Route path={ROUTES.LOGIN} element={<Login />} />
           <Route path={ROUTES.REGISTER} element={<Register />} />
           <Route path={ROUTES.FORGOT_PASSWORD} element={<ForgotPassword />} />
-          
+
           {/* Protected Dashboard Routes - No email verification required */}
           <Route
             path={ROUTES.DASHBOARD}
@@ -68,14 +73,13 @@ export default function App() {
             }
           />
           <Route
-            path="/dashboard/groups"
+            path="/dashboard/tutoring/*"
             element={
               <ProtectedRoute>
-                <Groups />
+                <TutoringHome />
               </ProtectedRoute>
             }
           />
-          
           {/* Fallback redirect */}
           <Route path="*" element={<Navigate to={ROUTES.LANDING} replace />} />
         </Routes>
