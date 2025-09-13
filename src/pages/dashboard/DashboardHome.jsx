@@ -71,7 +71,7 @@ export default function DashboardHome() {
                 </svg>
               </button>
 
-              <button className="p-2 sm:p-3 text-gray-400 hover:text-gray-600 relative">
+              {/* <button className="p-2 sm:p-3 text-gray-400 hover:text-gray-600 relative">
                 <svg
                   className="w-5 h-5 sm:w-6 sm:h-6"
                   fill="none"
@@ -88,11 +88,15 @@ export default function DashboardHome() {
                 <span className="absolute -top-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
                   3
                 </span>
-              </button>
+              </button> */}
 
-              <div className="flex items-center space-x-2 sm:space-x-4">
-                <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full flex items-center justify-center">
-                  <span className="text-white text-sm sm:text-base font-medium">U</span>
+              <div className="flex items-center space-x-2 sm:space-x-4">                
+                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full overflow-hidden">
+                   <img 
+                     src="/profile.jpeg" 
+                     alt="Profile" 
+                     className="w-full h-full object-cover"
+                   />
                 </div>
                 <button
                   onClick={handleLogout}
@@ -283,7 +287,7 @@ export default function DashboardHome() {
           <div className="max-w-6xl mx-auto space-y-8 lg:space-y-12">
             <div>
               <h2 className="text-2xl sm:text-3xl lg:text-4xl font-poppins font-bold text-gray-800 mb-4">
-                Welcome back! 👋
+                Welcome back!
               </h2>
               <p className="text-lg sm:text-xl text-gray-600">
                 Here's what's happening with your study resources
