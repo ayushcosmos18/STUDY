@@ -12,7 +12,8 @@ import {
   serverTimestamp,
   increment
 } from 'firebase/firestore';
-import { db } from './firebase';
+import { db, auth } from './firebase'; // ← Add auth here
+
 
 // Handle Firestore errors, especially missing indexes
 const handleFirestoreError = (error, operation) => {
@@ -148,55 +149,123 @@ export const markDoubtResolved = async (doubtId) => {
 // ============ ANSWERS OPERATIONS ============
 
 // Create a new answer
+// Replace your createAnswer function with this:
+// Replace your entire createAnswer function with this:
 export const createAnswer = async (answerData) => {
   try {
-    // Add the answer
-    const docRef = await addDoc(collection(db, 'answers'), {
-      ...answerData,
+    console.log('Creating answer with data:', answerData);
+    
+    // Step 1: Create ONLY the answer document first
+    const answerDoc = {
+      doubtId: answerData.doubtId,
+      answeredBy: answerData.answeredBy,
+      answererName: answerData.answererName || '',
+      answererInstitution: answerData.answererInstitution || '',
+      answer: answerData.answer,
       timestamp: serverTimestamp(),
       helpful: 0
-    });
+    };
     
-    // Update the doubt's answer count and last activity
-    const doubtRef = doc(db, 'doubts', answerData.doubtId);
-    await updateDoc(doubtRef, {
-      answersCount: increment(1),
-      lastActivity: serverTimestamp()
-    });
+    const docRef = await addDoc(collection(db, 'answers'), answerDoc);
+    console.log('Answer created successfully with ID:', docRef.id);
     
-    console.log('Answer created with ID:', docRef.id);
+    // Step 2: Try to update doubt (if this fails, answer still exists)
+    try {
+      const doubtRef = doc(db, 'doubts', answerData.doubtId);
+      await updateDoc(doubtRef, {
+        answersCount: increment(1),
+        lastActivity: serverTimestamp()
+      });
+      console.log('Doubt updated successfully');
+    } catch (updateError) {
+      console.warn('Failed to update doubt count, but answer was created:', updateError);
+      // Don't throw here - the answer was created successfully
+    }
+    
     return docRef.id;
   } catch (error) {
     console.error('Error creating answer:', error);
-    handleFirestoreError(error, 'createAnswer');
+    throw error;
   }
 };
+
+
 
 // Get answers for a specific doubt
 export const getAnswersByDoubtId = async (doubtId) => {
   try {
+    console.log('🔍 DEBUG: Starting getAnswersByDoubtId with doubtId:', doubtId);
+    console.log('🔍 DEBUG: doubtId type:', typeof doubtId);
+    
+    // First, try to get ALL answers to see if there are any
+    const allAnswersQuery = query(collection(db, 'answers'));
+    const allAnswersSnapshot = await getDocs(allAnswersQuery);
+    
+    console.log('🔍 DEBUG: Total answers in collection:', allAnswersSnapshot.size);
+    
+    if (allAnswersSnapshot.size > 0) {
+      console.log('🔍 DEBUG: Sample answer document:', allAnswersSnapshot.docs[0].data());
+    }
+    
+    // Now try the specific query
     const q = query(
       collection(db, 'answers'),
       where('doubtId', '==', doubtId),
-      orderBy('timeStamp', 'asc')
+      orderBy('timestamp', 'asc')
     );
     
+    console.log('🔍 DEBUG: Executing query for specific doubtId...');
     const querySnapshot = await getDocs(q);
     const answers = [];
     
+    console.log('🔍 DEBUG: Query returned:', querySnapshot.size, 'documents');
+    
     querySnapshot.forEach((doc) => {
+      console.log('🔍 DEBUG: Answer document:', doc.id, doc.data());
       answers.push({
         id: doc.id,
         ...doc.data()
       });
     });
     
+    console.log('🔍 DEBUG: Final answers array:', answers);
     return answers;
   } catch (error) {
-    console.error('Error fetching answers:', error);
-    handleFirestoreError(error, 'getAnswersByDoubtId');
+    console.error('🔍 DEBUG: Error in getAnswersByDoubtId:', error);
+    console.error('🔍 DEBUG: Error code:', error.code);
+    console.error('🔍 DEBUG: Error message:', error.message);
+    
+    // If there's an index error, try without orderBy
+    if (error.code === 'failed-precondition' && error.message.includes('index')) {
+      console.log('🔍 DEBUG: Trying query without orderBy...');
+      try {
+        const simpleQuery = query(
+          collection(db, 'answers'),
+          where('doubtId', '==', doubtId)
+        );
+        
+        const simpleSnapshot = await getDocs(simpleQuery);
+        const answers = [];
+        
+        simpleSnapshot.forEach((doc) => {
+          answers.push({
+            id: doc.id,
+            ...doc.data()
+          });
+        });
+        
+        console.log('🔍 DEBUG: Simple query returned:', answers.length, 'answers');
+        return answers;
+      } catch (simpleError) {
+        console.error('🔍 DEBUG: Simple query also failed:', simpleError);
+        return [];
+      }
+    }
+    
+    return [];
   }
 };
+
 
 // ============ UTILITY FUNCTIONS ============
 
