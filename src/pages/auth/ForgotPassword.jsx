@@ -23,23 +23,70 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className="max-w-md mx-auto mt-20 p-6 bg-white rounded-lg shadow-lg">
-      <h2 className="text-2xl font-semibold mb-6 text-deep-teal">Forgot Password</h2>
-      {message && <p className="text-green-600 mb-4">{message}</p>}
-      {error && <p className="text-red-600 mb-4">{error}</p>}
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <input
-          type="email"
-          placeholder="Enter your registered email"
-          className="input-field"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <button type="submit" disabled={loading} className="btn-primary w-full">
-          {loading ? "Sending..." : "Send Reset Email"}
-        </button>
-      </form>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center p-4 sm:p-8">
+      <div className="w-full max-w-md">
+        {/* Header */}
+        <div className="text-center mb-6 sm:mb-8">
+          <div className="flex items-center justify-center mb-4 sm:mb-6">
+            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-2xl sm:rounded-3xl flex items-center justify-center">
+              <span className="text-white font-bold text-xl sm:text-3xl">S</span>
+            </div>
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-poppins font-bold text-gray-800 mb-2">
+            Reset Password
+          </h2>
+          <p className="text-gray-600 text-sm sm:text-base">
+            Enter your email to receive reset instructions
+          </p>
+        </div>
+
+        {/* Form */}
+        <div className="card p-6 sm:p-8">
+          {message && (
+            <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-2xl mb-6 text-sm sm:text-base">
+              {message}
+            </div>
+          )}
+          {error && (
+            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-2xl mb-6 text-sm sm:text-base">
+              {error}
+            </div>
+          )}
+          
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div>
+              <label className="block text-base font-medium text-gray-700 mb-2">
+                Email Address
+              </label>
+              <input
+                type="email"
+                placeholder="Enter your registered email"
+                className="input-field"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+            
+            <button type="submit" disabled={loading} className="btn-primary w-full">
+              {loading ? (
+                <div className="flex items-center justify-center">
+                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                  Sending...
+                </div>
+              ) : (
+                "Send Reset Email"
+              )}
+            </button>
+          </form>
+
+          <div className="mt-6 text-center">
+            <a href="/login" className="text-cyan-600 hover:text-cyan-700 font-medium text-sm sm:text-base">
+              Back to Login
+            </a>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

@@ -20,7 +20,7 @@ export default function TutoringHome() {
   const activeTab = getActiveTab();
 
   const tabClasses = (isActive) => `
-    px-6 py-3 font-medium rounded-xl transition-all duration-200 text-center
+    px-4 sm:px-6 py-2 sm:py-3 font-medium rounded-xl transition-all duration-200 text-center text-sm sm:text-base whitespace-nowrap
     ${isActive 
       ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/25' 
       : 'text-gray-600 hover:text-cyan-600 hover:bg-cyan-50'
@@ -31,13 +31,13 @@ export default function TutoringHome() {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
       {/* Header */}
       <div className="bg-white/90 backdrop-blur-sm border-b border-gray-200 sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-6 py-6">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h1 className="text-3xl font-poppins font-bold text-gray-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 sm:mb-6">
+            <div className="mb-4 sm:mb-0">
+              <h1 className="text-2xl sm:text-3xl font-poppins font-bold text-gray-800">
                 📚 Tutoring Center
               </h1>
-              <p className="text-gray-600 mt-2">
+              <p className="text-gray-600 mt-1 sm:mt-2 text-sm sm:text-base">
                 Ask questions, help others, and learn together
               </p>
             </div>
@@ -52,7 +52,7 @@ export default function TutoringHome() {
           </div>
 
           {/* Navigation Tabs */}
-          <div className="flex space-x-2">
+          <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2 overflow-x-auto">
             <Link 
               to="/dashboard/tutoring" 
               className={tabClasses(activeTab === 'view')}
@@ -76,7 +76,7 @@ export default function TutoringHome() {
       </div>
 
       {/* Content Area */}
-      <div className="max-w-7xl mx-auto px-6 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <Routes>
           <Route index element={<ViewDoubts />} />
           <Route path="ask" element={<AskDoubt />} />

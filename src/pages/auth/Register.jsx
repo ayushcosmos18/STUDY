@@ -168,13 +168,13 @@ export default function Register() {
   // Show success message and redirect to login after successful registration
   if (registrationComplete) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center p-8">
-        <div className="w-full max-w-lg">
-          <div className="card p-12 text-center">
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center p-4 sm:p-8">
+        <div className="w-full max-w-md sm:max-w-lg">
+          <div className="card p-6 sm:p-8 lg:p-12 text-center">
             {/* Success Icon */}
-            <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
               <svg
-                className="w-10 h-10 text-green-600"
+                className="w-8 h-8 sm:w-10 sm:h-10 text-green-600"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -188,17 +188,17 @@ export default function Register() {
               </svg>
             </div>
 
-            <h2 className="text-2xl font-bold text-gray-800 mb-4">
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-3 sm:mb-4">
               Account Created Successfully!
             </h2>
-            <p className="text-gray-600 mb-6">
+            <p className="text-sm sm:text-base text-gray-600 mb-4 sm:mb-6">
               Welcome to Study Vault, <strong>{formStep1.email}</strong>! Your
               account has been created and you can now log in to access all
               features.
             </p>
 
-            <div className="bg-green-50 border border-green-200 rounded-2xl p-4 mb-6">
-              <p className="text-green-800 text-sm">
+            <div className="bg-green-50 border border-green-200 rounded-2xl p-3 sm:p-4 mb-4 sm:mb-6">
+              <p className="text-green-800 text-xs sm:text-sm">
                 <strong>What's next?</strong>
                 <br />
                 Click "Go to Login" to sign in and start sharing study materials
@@ -206,7 +206,7 @@ export default function Register() {
               </p>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
               <button
                 onClick={async () => {
                   try {
@@ -222,12 +222,12 @@ export default function Register() {
                     navigate("/login");
                   }
                 }}
-                className="btn-primary w-full"
+                className="btn-primary w-full text-sm sm:text-base"
               >
                 Go to Login Page
               </button>
 
-              <p className="text-sm text-gray-500">
+              <p className="text-xs sm:text-sm text-gray-500">
                 Want to create another account?{" "}
                 <button
                   onClick={() => {
@@ -249,28 +249,28 @@ export default function Register() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center p-8">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center p-4 sm:p-8">
       <div className="w-full max-w-lg">
         {/* Header */}
-        <div className="text-center mb-12">
-          <div className="flex items-center justify-center mb-8">
-            <div className="w-16 h-16 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-3xl flex items-center justify-center">
-              <span className="text-white font-bold text-3xl">S</span>
+        <div className="text-center mb-8 sm:mb-12">
+          <div className="flex items-center justify-center mb-6 sm:mb-8">
+            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-2xl sm:rounded-3xl flex items-center justify-center">
+              <span className="text-white font-bold text-xl sm:text-3xl">S</span>
             </div>
           </div>
-          <h2 className="text-4xl font-poppins font-bold text-gray-800 mb-4">
+          <h2 className="text-2xl sm:text-4xl font-poppins font-bold text-gray-800 mb-3 sm:mb-4">
             Create your account
           </h2>
-          <p className="text-xl text-gray-600">
+          <p className="text-lg sm:text-xl text-gray-600">
             Join thousands of students already using Study Vault
           </p>
         </div>
 
         {/* Progress Indicator */}
-        <div className="flex items-center justify-center mb-12">
-          <div className="flex items-center space-x-6">
+        <div className="flex items-center justify-center mb-6 sm:mb-8 lg:mb-12">
+          <div className="flex items-center space-x-3 sm:space-x-4 lg:space-x-6">
             <div
-              className={`w-10 h-10 rounded-full flex items-center justify-center text-base font-medium transition-colors duration-300 ${
+              className={`w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 rounded-full flex items-center justify-center text-xs sm:text-sm lg:text-base font-medium transition-colors duration-300 ${
                 step >= 1
                   ? "bg-cyan-500 text-white"
                   : "bg-gray-200 text-gray-600"
@@ -279,12 +279,12 @@ export default function Register() {
               1
             </div>
             <div
-              className={`w-16 h-1 transition-colors duration-300 ${
+              className={`w-8 sm:w-12 lg:w-16 h-1 transition-colors duration-300 ${
                 step >= 2 ? "bg-cyan-500" : "bg-gray-200"
               }`}
             ></div>
             <div
-              className={`w-10 h-10 rounded-full flex items-center justify-center text-base font-medium transition-colors duration-300 ${
+              className={`w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 rounded-full flex items-center justify-center text-xs sm:text-sm lg:text-base font-medium transition-colors duration-300 ${
                 step >= 2
                   ? "bg-cyan-500 text-white"
                   : "bg-gray-200 text-gray-600"
@@ -296,27 +296,27 @@ export default function Register() {
         </div>
 
         {/* Register Form */}
-        <div className="card p-12">
+        <div className="card p-6 sm:p-8 lg:p-12">
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-6 py-4 rounded-2xl mb-8">
+            <div className="bg-red-50 border border-red-200 text-red-700 px-4 sm:px-6 py-3 sm:py-4 rounded-2xl mb-6 sm:mb-8 text-sm sm:text-base">
               {error}
             </div>
           )}
 
           {step === 1 && (
             <div>
-              <h3 className="text-2xl font-semibold text-gray-800 mb-8 text-center">
+              <h3 className="text-lg sm:text-xl lg:text-2xl font-semibold text-gray-800 mb-4 sm:mb-6 lg:mb-8 text-center">
                 Account Information
               </h3>
-              <form onSubmit={handleStep1Submit} className="space-y-8">
-                <div className="space-y-3">
-                  <label className="block text-base font-medium text-gray-700">
+              <form onSubmit={handleStep1Submit} className="space-y-6 sm:space-y-8">
+                <div className="space-y-2 sm:space-y-3">
+                  <label className="block text-sm sm:text-base font-medium text-gray-700">
                     Email Address *
                   </label>
                   <input
                     type="email"
                     placeholder="Enter your email"
-                    className="input-field"
+                    className="input-field w-full"
                     value={formStep1.email}
                     onChange={(e) =>
                       setFormStep1({ ...formStep1, email: e.target.value })
@@ -324,14 +324,14 @@ export default function Register() {
                     required
                   />
                 </div>
-                <div className="space-y-3">
-                  <label className="block text-base font-medium text-gray-700">
+                <div className="space-y-2 sm:space-y-3">
+                  <label className="block text-sm sm:text-base font-medium text-gray-700">
                     Password *
                   </label>
                   <input
                     type="password"
                     placeholder="Create a password (min 6 characters)"
-                    className="input-field"
+                    className="input-field w-full"
                     value={formStep1.password}
                     onChange={(e) =>
                       setFormStep1({ ...formStep1, password: e.target.value })
@@ -340,14 +340,14 @@ export default function Register() {
                     minLength={6}
                   />
                 </div>
-                <div className="space-y-3">
-                  <label className="block text-base font-medium text-gray-700">
+                <div className="space-y-2 sm:space-y-3">
+                  <label className="block text-sm sm:text-base font-medium text-gray-700">
                     Confirm Password *
                   </label>
                   <input
                     type="password"
                     placeholder="Confirm your password"
-                    className="input-field"
+                    className="input-field w-full"
                     value={formStep1.confirmPassword}
                     onChange={(e) =>
                       setFormStep1({
@@ -360,8 +360,8 @@ export default function Register() {
                 </div>
 
                 {/* Password validation hints */}
-                <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4">
-                  <p className="text-blue-800 text-sm">
+                <div className="bg-blue-50 border border-blue-200 rounded-2xl p-3 sm:p-4">
+                  <p className="text-blue-800 text-xs sm:text-sm">
                     <strong>Password Requirements:</strong>
                     <br />
                     • At least 6 characters
@@ -371,7 +371,7 @@ export default function Register() {
 
                 <button
                   type="submit"
-                  className="btn-primary w-full text-lg mt-8"
+                  className="btn-primary w-full text-base sm:text-lg mt-6 sm:mt-8"
                 >
                   Continue to Step 2
                 </button>
@@ -381,13 +381,13 @@ export default function Register() {
 
           {step === 2 && (
             <div>
-              <h3 className="text-2xl font-semibold text-gray-800 mb-8 text-center">
+              <h3 className="text-lg sm:text-xl lg:text-2xl font-semibold text-gray-800 mb-6 sm:mb-8 text-center">
                 Academic Information
               </h3>
-              <form onSubmit={handleStep2Submit} className="space-y-8">
-                <div className="space-y-3">
+              <form onSubmit={handleStep2Submit} className="space-y-6 sm:space-y-8">
+                <div className="space-y-2 sm:space-y-3">
                   <div className="flex items-center">
-                    <label className="block text-base font-medium text-gray-700">
+                    <label className="block text-sm sm:text-base font-medium text-gray-700">
                       Institution *
                     </label>
                     <FieldTooltip description="Enter the full name of your school, university, or college. This helps us connect you with students from your institution and provide relevant academic resources." />
@@ -395,7 +395,7 @@ export default function Register() {
                   <input
                     type="text"
                     placeholder="Your school, university or college name"
-                    className="input-field"
+                    className="input-field w-full"
                     value={formStep2.institution}
                     onChange={(e) =>
                       setFormStep2({
@@ -407,15 +407,15 @@ export default function Register() {
                   />
                 </div>
 
-                <div className="space-y-3">
+                <div className="space-y-2 sm:space-y-3">
                   <div className="flex items-center">
-                    <label className="block text-base font-medium text-gray-700">
+                    <label className="block text-sm sm:text-base font-medium text-gray-700">
                       Student Type *
                     </label>
                     <FieldTooltip description="Select whether you're a school student (K-12) or college/university student. This helps us customize the experience and content for your education level." />
                   </div>
                   <select
-                    className="input-field"
+                    className="input-field w-full"
                     value={formStep2.studentType}
                     onChange={(e) => handleStudentTypeChange(e.target.value)}
                     required
@@ -428,15 +428,15 @@ export default function Register() {
 
                 {/* Conditional Academic Level Field */}
                 {formStep2.studentType === "school" && (
-                  <div className="space-y-3">
+                  <div className="space-y-2 sm:space-y-3">
                     <div className="flex items-center">
-                      <label className="block text-base font-medium text-gray-700">
+                      <label className="block text-sm sm:text-base font-medium text-gray-700">
                         Class/Grade *
                       </label>
                       <FieldTooltip description="Select your current class or grade level. This helps us provide age-appropriate study materials and connect you with classmates." />
                     </div>
                     <select
-                      className="input-field"
+                      className="input-field w-full"
                       value={formStep2.schoolClass}
                       onChange={(e) =>
                         setFormStep2({
@@ -464,15 +464,15 @@ export default function Register() {
                 )}
 
                 {formStep2.studentType === "college" && (
-                  <div className="space-y-3">
+                  <div className="space-y-2 sm:space-y-3">
                     <div className="flex items-center">
-                      <label className="block text-base font-medium text-gray-700">
+                      <label className="block text-sm sm:text-base font-medium text-gray-700">
                         Academic Year *
                       </label>
                       <FieldTooltip description="Select your current year of study. This helps us recommend study materials appropriate for your academic level and connect you with peers at a similar stage." />
                     </div>
                     <select
-                      className="input-field"
+                      className="input-field w-full"
                       value={formStep2.academicYear}
                       onChange={(e) =>
                         setFormStep2({
@@ -495,9 +495,9 @@ export default function Register() {
                   </div>
                 )}
 
-                <div className="space-y-3">
+                <div className="space-y-2 sm:space-y-3">
                   <div className="flex items-center">
-                    <label className="block text-base font-medium text-gray-700">
+                    <label className="block text-sm sm:text-base font-medium text-gray-700">
                       Subjects of Interest *
                     </label>
                     <FieldTooltip description="List the subjects or fields you're studying or interested in. This helps us personalize your dashboard with relevant study materials, notes, and resources. You can always update this later in your profile settings." />
@@ -509,7 +509,7 @@ export default function Register() {
                         ? "e.g., Math, Science, English, History"
                         : "e.g., Computer Science, Mathematics, Physics"
                     }
-                    className="input-field"
+                    className="input-field w-full"
                     value={formStep2.subjectInterests}
                     onChange={(e) =>
                       setFormStep2({
@@ -519,13 +519,13 @@ export default function Register() {
                     }
                     required
                   />
-                  <p className="text-sm text-gray-500">
+                  <p className="text-xs sm:text-sm text-gray-500">
                     Separate multiple subjects with commas
                   </p>
                 </div>
 
-                <div className="bg-green-50 border border-green-200 rounded-2xl p-4">
-                  <p className="text-green-800 text-sm">
+                <div className="bg-green-50 border border-green-200 rounded-2xl p-3 sm:p-4">
+                  <p className="text-green-800 text-xs sm:text-sm">
                     <strong>Ready to join Study Vault?</strong>
                     <br />
                     After clicking "Create Account", you'll be redirected to
@@ -534,11 +534,11 @@ export default function Register() {
                   </p>
                 </div>
 
-                <div className="flex space-x-4 mt-8">
+                <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4 mt-6 sm:mt-8">
                   <button
                     type="button"
                     onClick={() => setStep(1)}
-                    className="btn-secondary flex-1 text-lg"
+                    className="btn-secondary flex-1 text-base sm:text-lg"
                     disabled={loading}
                   >
                     Back
@@ -546,12 +546,12 @@ export default function Register() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="btn-primary flex-1 text-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="btn-primary flex-1 text-base sm:text-lg disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {loading ? (
                       <div className="flex items-center justify-center">
-                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
-                        Creating...
+                        <div className="animate-spin rounded-full h-4 w-4 sm:h-5 sm:w-5 border-b-2 border-white mr-2"></div>
+                        <span className="text-sm sm:text-base">Creating...</span>
                       </div>
                     ) : (
                       "Create Account"
@@ -563,7 +563,7 @@ export default function Register() {
           )}
         </div>
 
-        <p className="mt-10 text-center text-base text-gray-600">
+        <p className="mt-6 sm:mt-8 lg:mt-10 text-center text-sm sm:text-base text-gray-600">
           Already have an account?{" "}
           <Link
             to="/login"

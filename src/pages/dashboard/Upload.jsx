@@ -211,9 +211,9 @@ console.log("Metadata being sent:", {
   // Show loading state while fetching profile
   if (profileLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 p-8 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 p-4 sm:p-8 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-cyan-500 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-12 w-12 sm:h-16 sm:w-16 border-b-2 border-cyan-500 mx-auto mb-4"></div>
           <p className="text-gray-600">Loading your profile...</p>
         </div>
       </div>
@@ -223,11 +223,11 @@ console.log("Metadata being sent:", {
   // Show error if no profile found
   if (!userProfile) {
     return (
-      <div className="min-h-screen bg-gray-50 p-8 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 p-4 sm:p-8 flex items-center justify-center">
         <div className="text-center max-w-md">
-          <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <div className="w-12 h-12 sm:w-16 sm:h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <svg
-              className="w-8 h-8 text-red-600"
+              className="w-6 h-6 sm:w-8 sm:h-8 text-red-600"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -240,10 +240,10 @@ console.log("Metadata being sent:", {
               />
             </svg>
           </div>
-          <h3 className="text-xl font-semibold text-gray-800 mb-2">
+          <h3 className="text-lg sm:text-xl font-semibold text-gray-800 mb-2">
             Profile Not Found
           </h3>
-          <p className="text-gray-600 mb-6">
+          <p className="text-sm sm:text-base text-gray-600 mb-6">
             Your user profile is missing. This might happen if registration
             wasn't completed properly.
           </p>
@@ -259,27 +259,27 @@ console.log("Metadata being sent:", {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
+    <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
       <div className="max-w-4xl mx-auto">
-        <div className="bg-white rounded-3xl shadow-lg p-10">
-          <div className="text-center mb-8">
-            <h2 className="text-3xl font-poppins font-bold text-gray-800 mb-4">
+        <div className="bg-white rounded-2xl sm:rounded-3xl shadow-lg p-6 sm:p-8 lg:p-10">
+          <div className="text-center mb-6 sm:mb-8">
+            <h2 className="text-2xl sm:text-3xl font-poppins font-bold text-gray-800 mb-3 sm:mb-4">
               Upload Study Material
             </h2>
-            <p className="text-gray-600">
+            <p className="text-sm sm:text-base text-gray-600">
               Welcome {userProfile.displayName || userProfile.fullName}! Share
               your notes and help fellow students succeed.
             </p>
           </div>
 
-          <form onSubmit={handleUpload} className="space-y-8">
+          <form onSubmit={handleUpload} className="space-y-6 sm:space-y-8">
             {/* Drag & Drop File Upload */}
             <div>
-              <label className="block text-lg font-medium text-gray-700 mb-4">
+              <label className="block text-base sm:text-lg font-medium text-gray-700 mb-3 sm:mb-4">
                 Select File *
               </label>
               <div
-                className={`border-2 border-dashed rounded-2xl p-8 text-center transition-colors ${
+                className={`border-2 border-dashed rounded-xl sm:rounded-2xl p-6 sm:p-8 text-center transition-colors ${
                   dragActive
                     ? "border-cyan-400 bg-cyan-50"
                     : file
@@ -302,12 +302,12 @@ console.log("Metadata being sent:", {
                 />
                 <label htmlFor="fileInput" className="cursor-pointer">
                   <div
-                    className={`mx-auto w-16 h-16 rounded-2xl flex items-center justify-center mb-4 ${
+                    className={`mx-auto w-12 h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl flex items-center justify-center mb-3 sm:mb-4 ${
                       file ? "bg-green-100" : "bg-cyan-100"
                     }`}
                   >
                     <svg
-                      className={`w-8 h-8 ${
+                      className={`w-6 h-6 sm:w-8 sm:h-8 ${
                         file ? "text-green-600" : "text-cyan-600"
                       }`}
                       fill="none"
@@ -326,12 +326,12 @@ console.log("Metadata being sent:", {
                       />
                     </svg>
                   </div>
-                  <p className="text-xl text-gray-600 mb-2">
+                  <p className="text-lg sm:text-xl text-gray-600 mb-2">
                     {file
                       ? `Selected: ${file.name}`
                       : "Click to upload or drag and drop"}
                   </p>
-                  <p className="text-gray-500">
+                  <p className="text-sm sm:text-base text-gray-500">
                     {file
                       ? `Size: ${(file.size / 1024 / 1024).toFixed(2)} MB`
                       : "PDF, DOC, PPT, Images up to 50MB"}
@@ -344,7 +344,7 @@ console.log("Metadata being sent:", {
                     <button
                       type="button"
                       onClick={() => setShowPreview(true)}
-                      className="bg-blue-100 text-blue-700 px-4 py-2 rounded-lg hover:bg-blue-200 transition-colors text-sm font-medium"
+                      className="bg-blue-100 text-blue-700 px-3 sm:px-4 py-2 rounded-lg hover:bg-blue-200 transition-colors text-sm font-medium"
                     >
                       Preview File
                     </button>
@@ -363,7 +363,7 @@ console.log("Metadata being sent:", {
 
             {/* Title */}
             <div>
-              <label className="block text-lg font-medium text-gray-700 mb-3">
+              <label className="block text-base sm:text-lg font-medium text-gray-700 mb-3">
                 Title *
               </label>
               <input
@@ -378,7 +378,7 @@ console.log("Metadata being sent:", {
 
             {/* Subject */}
             <div>
-              <label className="block text-lg font-medium text-gray-700 mb-3">
+              <label className="block text-base sm:text-lg font-medium text-gray-700 mb-3">
                 Subject *
               </label>
               <select
@@ -404,7 +404,7 @@ console.log("Metadata being sent:", {
 
             {/* Description */}
             <div>
-              <label className="block text-lg font-medium text-gray-700 mb-3">
+              <label className="block text-base sm:text-lg font-medium text-gray-700 mb-3">
                 Description
               </label>
               <textarea
@@ -418,7 +418,7 @@ console.log("Metadata being sent:", {
 
             {/* Tags */}
             <div>
-              <label className="block text-lg font-medium text-gray-700 mb-3">
+              <label className="block text-base sm:text-lg font-medium text-gray-700 mb-3">
                 Tags (comma separated)
               </label>
               <input
@@ -431,22 +431,22 @@ console.log("Metadata being sent:", {
             </div>
 
             {/* Privacy Setting */}
-            <div className="flex items-center space-x-3">
+            <div className="flex items-start space-x-3">
               <input
                 type="checkbox"
                 id="isPublic"
                 checked={isPublic}
                 onChange={(e) => setIsPublic(e.target.checked)}
-                className="w-5 h-5 text-cyan-600 rounded"
+                className="w-4 h-4 sm:w-5 sm:h-5 text-cyan-600 rounded mt-1"
               />
-              <label htmlFor="isPublic" className="text-lg text-gray-700">
+              <label htmlFor="isPublic" className="text-sm sm:text-lg text-gray-700 leading-relaxed">
                 Make this publicly visible to all students
               </label>
             </div>
 
             {/* Upload Progress */}
             {uploading && (
-              <div className="bg-cyan-50 border border-cyan-200 rounded-2xl p-6">
+              <div className="bg-cyan-50 border border-cyan-200 rounded-xl sm:rounded-2xl p-4 sm:p-6">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-cyan-800 font-medium">
                     Uploading to Supabase...

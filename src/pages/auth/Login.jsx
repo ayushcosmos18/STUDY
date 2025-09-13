@@ -63,33 +63,33 @@ export default function Login() {
   // Don't render login form if user is already logged in (prevent flashing)
   if (currentUser) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center p-8">
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center p-4 sm:p-8">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-500 mx-auto mb-4"></div>
-          <p className="text-gray-600">Redirecting to dashboard...</p>
+          <div className="animate-spin rounded-full h-8 w-8 sm:h-12 sm:w-12 border-b-2 border-cyan-500 mx-auto mb-4"></div>
+          <p className="text-sm sm:text-base text-gray-600">Redirecting to dashboard...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center p-8">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center p-4 sm:p-8">
       <div className="w-full max-w-md">
         {/* Header */}
-        <div className="text-center mb-8">
-          <div className="flex items-center justify-center mb-6">
-            <div className="w-16 h-16 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-3xl flex items-center justify-center">
-              <span className="text-white font-bold text-3xl">S</span>
+        <div className="text-center mb-6 sm:mb-8">
+          <div className="flex items-center justify-center mb-4 sm:mb-6">
+            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-2xl sm:rounded-3xl flex items-center justify-center">
+              <span className="text-white font-bold text-xl sm:text-3xl">S</span>
             </div>
           </div>
-          <h2 className="text-3xl font-poppins font-bold text-gray-800 mb-2">
+          <h2 className="text-xl sm:text-2xl lg:text-3xl font-poppins font-bold text-gray-800 mb-2">
             Welcome back
           </h2>
-          <p className="text-gray-600">Sign in to access your study materials</p>
+          <p className="text-sm sm:text-base text-gray-600">Sign in to access your study materials</p>
         </div>
 
         {/* Login Form */}
-        <div className="card p-8">
+        <div className="card p-6 sm:p-8">
           {error && (
             <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-2xl mb-6">
               {error}
@@ -98,13 +98,13 @@ export default function Login() {
 
           <form onSubmit={handleLogin} className="space-y-6">
             <div>
-              <label className="block text-base font-medium text-gray-700 mb-2">
+              <label className="block text-sm sm:text-base font-medium text-gray-700 mb-2">
                 Email Address
               </label>
               <input
                 type="email"
                 placeholder="Enter your email"
-                className="input-field"
+                className="input-field w-full"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -112,13 +112,13 @@ export default function Login() {
             </div>
 
             <div>
-              <label className="block text-base font-medium text-gray-700 mb-2">
+              <label className="block text-sm sm:text-base font-medium text-gray-700 mb-2">
                 Password
               </label>
               <input
                 type="password"
                 placeholder="Enter your password"
-                className="input-field"
+                className="input-field w-full"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -126,7 +126,7 @@ export default function Login() {
             </div>
 
             {/* Remember Me Checkbox */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-3 sm:space-y-0">
               <div className="flex items-center">
                 <input
                   type="checkbox"
@@ -142,7 +142,7 @@ export default function Login() {
 
               <Link
                 to="/forgot-password"
-                className="text-sm text-cyan-600 hover:text-cyan-700"
+                className="text-sm text-cyan-600 hover:text-cyan-700 text-center sm:text-right"
               >
                 Forgot password?
               </Link>
@@ -151,12 +151,12 @@ export default function Login() {
             <button
               type="submit"
               disabled={loading}
-              className="btn-primary w-full text-lg disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn-primary w-full text-base sm:text-lg disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? (
                 <div className="flex items-center justify-center">
-                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
-                  Signing In...
+                  <div className="animate-spin rounded-full h-4 w-4 sm:h-5 sm:w-5 border-b-2 border-white mr-2"></div>
+                  <span className="text-sm sm:text-base">Signing In...</span>
                 </div>
               ) : (
                 "Sign In"
@@ -164,7 +164,7 @@ export default function Login() {
             </button>
           </form>
 
-          <p className="mt-8 text-center text-gray-600">
+          <p className="mt-6 sm:mt-8 text-center text-gray-600 text-sm sm:text-base">
             Don't have an account?{" "}
             <Link
               to="/register"

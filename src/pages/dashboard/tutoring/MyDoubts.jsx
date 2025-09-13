@@ -81,9 +81,9 @@ export default function MyDoubts() {
 
   if (loading) {
     return (
-      <div className="text-center py-12">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-500 mx-auto mb-4"></div>
-        <p className="text-gray-600">Loading your doubts...</p>
+      <div className="text-center py-8 sm:py-12">
+        <div className="animate-spin rounded-full h-8 w-8 sm:h-12 sm:w-12 border-b-2 border-cyan-500 mx-auto mb-4"></div>
+        <p className="text-sm sm:text-base text-gray-600">Loading your doubts...</p>
       </div>
     );
   }
@@ -91,56 +91,56 @@ export default function MyDoubts() {
   return (
     <div>
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h2 className="text-2xl font-semibold text-gray-800 mb-2">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 sm:mb-8">
+        <div className="mb-4 sm:mb-0">
+          <h2 className="text-xl sm:text-2xl font-semibold text-gray-800 mb-2">
             My Doubts
           </h2>
-          <p className="text-gray-600">Manage and track your questions</p>
+          <p className="text-sm sm:text-base text-gray-600">Manage and track your questions</p>
         </div>
 
-        <Link to="/dashboard/tutoring/ask" className="btn-primary">
+        <Link to="/dashboard/tutoring/ask" className="btn-primary w-full sm:w-auto text-center text-sm sm:text-base">
           Ask New Doubt
         </Link>
       </div>
 
       {/* Error Message */}
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6">
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4 sm:mb-6 text-sm sm:text-base">
           {error}
         </div>
       )}
 
       {/* Statistics */}
       {doubts.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="card p-6 text-center">
-            <div className="text-2xl font-bold text-cyan-600">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8">
+          <div className="card p-4 sm:p-6 text-center">
+            <div className="text-lg sm:text-xl lg:text-2xl font-bold text-cyan-600">
               {doubts.filter((d) => d.status === "open").length}
             </div>
-            <div className="text-gray-600">Open Doubts</div>
+            <div className="text-xs sm:text-sm lg:text-base text-gray-600">Open Doubts</div>
           </div>
-          <div className="card p-6 text-center">
-            <div className="text-2xl font-bold text-green-600">
+          <div className="card p-4 sm:p-6 text-center">
+            <div className="text-lg sm:text-xl lg:text-2xl font-bold text-green-600">
               {doubts.filter((d) => d.status === "closed").length}
             </div>
-            <div className="text-gray-600">Resolved</div>
+            <div className="text-xs sm:text-sm lg:text-base text-gray-600">Resolved</div>
           </div>
-          <div className="card p-6 text-center">
-            <div className="text-2xl font-bold text-blue-600">
+          <div className="card p-4 sm:p-6 text-center">
+            <div className="text-lg sm:text-xl lg:text-2xl font-bold text-blue-600">
               {doubts.reduce((sum, d) => sum + (d.answersCount || 0), 0)}
             </div>
-            <div className="text-gray-600">Total Answers</div>
+            <div className="text-xs sm:text-sm lg:text-base text-gray-600">Total Answers</div>
           </div>
         </div>
       )}
 
       {/* Doubts List */}
       {doubts.length === 0 ? (
-        <div className="text-center py-12">
-          <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+        <div className="text-center py-8 sm:py-12">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <svg
-              className="w-10 h-10 text-gray-400"
+              className="w-8 h-8 sm:w-10 sm:h-10 text-gray-400"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -153,27 +153,27 @@ export default function MyDoubts() {
               />
             </svg>
           </div>
-          <h3 className="text-xl font-medium text-gray-800 mb-2">
+          <h3 className="text-lg sm:text-xl font-medium text-gray-800 mb-2">
             No doubts yet
           </h3>
-          <p className="text-gray-600 mb-6">
+          <p className="text-sm sm:text-base text-gray-600 mb-4 sm:mb-6 px-4">
             You haven't asked any questions yet. Start by asking your first
             doubt!
           </p>
-          <Link to="/dashboard/tutoring/ask" className="btn-primary">
+          <Link to="/dashboard/tutoring/ask" className="btn-primary text-sm sm:text-base">
             Ask Your First Doubt
           </Link>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3 sm:space-y-4">
           {doubts.map((doubt) => (
-            <div key={doubt.id} className="card p-6">
-              <div className="flex items-start justify-between mb-4">
-                <div className="flex-1">
+            <div key={doubt.id} className="card p-4 sm:p-6">
+              <div className="flex items-start justify-between mb-3 sm:mb-4">
+                <div className="flex-1 min-w-0">
                   {/* Status and Subject */}
-                  <div className="flex items-center space-x-3 mb-3">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
                     <span
-                      className={`inline-block px-3 py-1 text-sm font-medium rounded-full ${
+                      className={`inline-block px-2 sm:px-3 py-1 text-xs sm:text-sm font-medium rounded-full ${
                         doubt.status === "open"
                           ? "bg-green-100 text-green-800"
                           : "bg-gray-100 text-gray-800"
@@ -181,30 +181,30 @@ export default function MyDoubts() {
                     >
                       {doubt.status === "open" ? "🟢 Open" : "✅ Resolved"}
                     </span>
-                    <span className="inline-block px-3 py-1 bg-cyan-100 text-cyan-800 text-sm font-medium rounded-full">
+                    <span className="inline-block px-2 sm:px-3 py-1 bg-cyan-100 text-cyan-800 text-xs sm:text-sm font-medium rounded-full">
                       {doubt.subject}
                     </span>
                   </div>
 
                   {/* Title */}
-                  <h3 className="text-lg font-semibold text-gray-800 mb-2">
+                  <h3 className="text-base sm:text-lg font-semibold text-gray-800 mb-2 line-clamp-2">
                     {doubt.title}
                   </h3>
 
                   {/* Description Preview */}
-                  <p className="text-gray-600 mb-4">
+                  <p className="text-sm sm:text-base text-gray-600 mb-3 sm:mb-4 line-clamp-3">
                     {getPreview(doubt.description)}
                   </p>
                 </div>
               </div>
 
               {/* Footer */}
-              <div className="flex items-center justify-between pt-4 border-t border-gray-100">
-                <div className="flex items-center space-x-4 text-sm text-gray-500">
-                  <span>⏰ Asked {formatTime(doubt.timestamp)}</span>
+              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between pt-3 sm:pt-4 border-t border-gray-100 space-y-3 lg:space-y-0">
+                <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs sm:text-sm text-gray-500">
+                  <span className="flex items-center whitespace-nowrap">⏰ Asked {formatTime(doubt.timestamp)}</span>
                   <span
                     className={
-                      doubt.answersCount > 0 ? "text-green-600 font-medium" : ""
+                      doubt.answersCount > 0 ? "text-green-600 font-medium flex items-center whitespace-nowrap" : "flex items-center whitespace-nowrap"
                     }
                   >
                     💬 {doubt.answersCount || 0} answer
@@ -212,10 +212,10 @@ export default function MyDoubts() {
                   </span>
                 </div>
 
-                <div className="flex items-center space-x-3">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
                   <Link
                     to={`/dashboard/tutoring/doubt/${doubt.id}`}
-                    className="btn-secondary text-sm"
+                    className="btn-secondary text-xs sm:text-sm text-center py-2"
                   >
                     View Details
                   </Link>
@@ -224,11 +224,11 @@ export default function MyDoubts() {
                     <button
                       onClick={() => handleMarkResolved(doubt.id)}
                       disabled={resolvingId === doubt.id}
-                      className="px-4 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-medium rounded-xl transition-colors disabled:opacity-50"
+                      className="px-3 sm:px-4 py-2 bg-green-500 hover:bg-green-600 text-white text-xs sm:text-sm font-medium rounded-xl transition-colors disabled:opacity-50"
                     >
                       {resolvingId === doubt.id ? (
-                        <div className="flex items-center">
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                        <div className="flex items-center justify-center">
+                          <div className="animate-spin rounded-full h-3 w-3 sm:h-4 sm:w-4 border-b-2 border-white mr-2"></div>
                           Resolving...
                         </div>
                       ) : (

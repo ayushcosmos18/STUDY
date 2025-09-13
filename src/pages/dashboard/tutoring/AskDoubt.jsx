@@ -85,25 +85,25 @@ export default function AskDoubt() {
   // Success screen
   if (success) {
     return (
-      <div className="max-w-2xl mx-auto">
-        <div className="card p-8 text-center">
+      <div className="max-w-lg sm:max-w-xl lg:max-w-2xl mx-auto px-4 sm:px-0">
+        <div className="card p-6 sm:p-8 text-center">
           {/* Success Icon */}
-          <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-            <svg className="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
+            <svg className="w-8 h-8 sm:w-10 sm:h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
 
-          <h2 className="text-2xl font-bold text-gray-800 mb-4">
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-3 sm:mb-4">
             Doubt Posted Successfully! 🎉
           </h2>
-          <p className="text-gray-600 mb-6">
+          <p className="text-sm sm:text-base text-gray-600 mb-4 sm:mb-6">
             Your question has been posted and other students can now help you. 
             You'll be redirected to view all doubts shortly.
           </p>
 
-          <div className="bg-green-50 border border-green-200 rounded-xl p-4 mb-6">
-            <p className="text-green-800 text-sm">
+          <div className="bg-green-50 border border-green-200 rounded-xl p-3 sm:p-4 mb-4 sm:mb-6 text-left">
+            <p className="text-green-800 text-xs sm:text-sm">
               <strong>What's next?</strong><br />
               • Other students will see your doubt and can provide answers<br />
               • You'll get notifications when someone answers<br />
@@ -113,7 +113,7 @@ export default function AskDoubt() {
 
           <button
             onClick={() => navigate('/dashboard/tutoring')}
-            className="btn-primary"
+            className="btn-primary w-full sm:w-auto text-sm sm:text-base"
           >
             View All Doubts
           </button>
@@ -123,32 +123,32 @@ export default function AskDoubt() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto">
-      <div className="card p-8">
-        <div className="mb-8">
-          <h2 className="text-2xl font-semibold text-gray-800 mb-2">Ask a Doubt</h2>
-          <p className="text-gray-600">
+    <div className="max-w-lg sm:max-w-xl lg:max-w-2xl mx-auto px-4 sm:px-0">
+      <div className="card p-6 sm:p-8">
+        <div className="mb-6 sm:mb-8">
+          <h2 className="text-lg sm:text-xl lg:text-2xl font-semibold text-gray-800 mb-2">Ask a Doubt</h2>
+          <p className="text-sm sm:text-base text-gray-600">
             Get help from fellow students by asking your academic questions
           </p>
         </div>
 
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6">
+          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4 sm:mb-6 text-sm sm:text-base">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
           {/* Subject Selection */}
           <div>
-            <label className="block text-base font-medium text-gray-700 mb-3">
+            <label className="block text-sm sm:text-base font-medium text-gray-700 mb-2 sm:mb-3">
               Subject *
             </label>
             <select
               name="subject"
               value={formData.subject}
               onChange={handleInputChange}
-              className="input-field"
+              className="input-field text-sm sm:text-base w-full"
               required
             >
               <option value="">Select a subject</option>
@@ -162,7 +162,7 @@ export default function AskDoubt() {
 
           {/* Description */}
           <div>
-            <label className="block text-base font-medium text-gray-700 mb-3">
+            <label className="block text-sm sm:text-base font-medium text-gray-700 mb-2 sm:mb-3">
               Describe your doubt *
             </label>
             <textarea
@@ -170,25 +170,25 @@ export default function AskDoubt() {
               value={formData.description}
               onChange={handleInputChange}
               placeholder="Explain your question in detail. Include what you've tried and where you're stuck..."
-              rows={6}
-              className="input-field resize-none"
+              rows={5}
+              className="input-field resize-none text-sm sm:text-base w-full"
               required
               minLength={10}
             />
             <div className="flex justify-between items-center mt-2">
-              <p className="text-sm text-gray-500">
+              <p className="text-xs sm:text-sm text-gray-500">
                 Minimum 10 characters required
               </p>
-              <p className="text-sm text-gray-400">
+              <p className="text-xs sm:text-sm text-gray-400">
                 {formData.description.length} characters
               </p>
             </div>
           </div>
 
           {/* Guidelines */}
-          <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
-            <h4 className="font-medium text-blue-800 mb-2">💡 Tips for getting better help:</h4>
-            <ul className="text-blue-700 text-sm space-y-1">
+          <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 sm:p-4">
+            <h4 className="font-medium text-blue-800 mb-2 text-sm sm:text-base">💡 Tips for getting better help:</h4>
+            <ul className="text-blue-700 text-xs sm:text-sm space-y-1">
               <li>• Be specific about what you're struggling with</li>
               <li>• Include relevant context (chapter, topic, etc.)</li>
               <li>• Mention what you've already tried</li>
@@ -197,11 +197,11 @@ export default function AskDoubt() {
           </div>
 
           {/* Submit Button */}
-          <div className="flex space-x-4">
+          <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4">
             <button
               type="button"
               onClick={() => navigate('/dashboard/tutoring')}
-              className="btn-secondary flex-1"
+              className="btn-secondary flex-1 text-sm sm:text-base"
               disabled={loading}
             >
               Cancel
@@ -209,11 +209,11 @@ export default function AskDoubt() {
             <button
               type="submit"
               disabled={loading || !formData.subject || !formData.description.trim()}
-              className="btn-primary flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn-primary flex-1 disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base"
             >
               {loading ? (
                 <div className="flex items-center justify-center">
-                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                  <div className="animate-spin rounded-full h-4 w-4 sm:h-5 sm:w-5 border-b-2 border-white mr-2"></div>
                   Posting...
                 </div>
               ) : (
