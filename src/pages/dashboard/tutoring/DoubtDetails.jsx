@@ -353,16 +353,18 @@ export default function DoubtDetails() {
               <div key={answer.id} className="card p-6">
                 <div className="flex items-start space-x-4">
                   <div className="w-10 h-10 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-full flex items-center justify-center text-white font-medium">
-                    {answer.answererName.charAt(0).toUpperCase()}
+                    {(answer.answererName || "Anonymous")
+                      .charAt(0)
+                      .toUpperCase()}
                   </div>
 
                   <div className="flex-1">
                     <div className="flex items-center space-x-3 mb-3">
                       <span className="font-medium text-gray-800">
-                        {answer.answererName}
+                        {answer.answererName || "Anonymous"}
                       </span>
                       <span className="text-sm text-gray-500">
-                        from {answer.answererInstitution}
+                        from {answer.answererInstitution || 'Unknown Anonymous'}
                       </span>
                       <span className="text-sm text-gray-400">
                         • {formatTime(answer.timestamp)}

@@ -194,77 +194,59 @@ export const createAnswer = async (answerData) => {
 // Get answers for a specific doubt
 export const getAnswersByDoubtId = async (doubtId) => {
   try {
-    console.log('🔍 DEBUG: Starting getAnswersByDoubtId with doubtId:', doubtId);
-    console.log('🔍 DEBUG: doubtId type:', typeof doubtId);
-    
-    // First, try to get ALL answers to see if there are any
-    const allAnswersQuery = query(collection(db, 'answers'));
-    const allAnswersSnapshot = await getDocs(allAnswersQuery);
-    
-    console.log('🔍 DEBUG: Total answers in collection:', allAnswersSnapshot.size);
-    
-    if (allAnswersSnapshot.size > 0) {
-      console.log('🔍 DEBUG: Sample answer document:', allAnswersSnapshot.docs[0].data());
-    }
-    
-    // Now try the specific query
-    const q = query(
+    // Try with orderBy first (will work once index is created)
+    let q = query(
       collection(db, 'answers'),
       where('doubtId', '==', doubtId),
       orderBy('timestamp', 'asc')
     );
     
-    console.log('🔍 DEBUG: Executing query for specific doubtId...');
-    const querySnapshot = await getDocs(q);
-    const answers = [];
-    
-    console.log('🔍 DEBUG: Query returned:', querySnapshot.size, 'documents');
-    
-    querySnapshot.forEach((doc) => {
-      console.log('🔍 DEBUG: Answer document:', doc.id, doc.data());
-      answers.push({
-        id: doc.id,
-        ...doc.data()
-      });
-    });
-    
-    console.log('🔍 DEBUG: Final answers array:', answers);
-    return answers;
-  } catch (error) {
-    console.error('🔍 DEBUG: Error in getAnswersByDoubtId:', error);
-    console.error('🔍 DEBUG: Error code:', error.code);
-    console.error('🔍 DEBUG: Error message:', error.message);
-    
-    // If there's an index error, try without orderBy
-    if (error.code === 'failed-precondition' && error.message.includes('index')) {
-      console.log('🔍 DEBUG: Trying query without orderBy...');
-      try {
-        const simpleQuery = query(
-          collection(db, 'answers'),
-          where('doubtId', '==', doubtId)
-        );
-        
-        const simpleSnapshot = await getDocs(simpleQuery);
-        const answers = [];
-        
-        simpleSnapshot.forEach((doc) => {
-          answers.push({
-            id: doc.id,
-            ...doc.data()
-          });
+    try {
+      const querySnapshot = await getDocs(q);
+      const answers = [];
+      
+      querySnapshot.forEach((doc) => {
+        answers.push({
+          id: doc.id,
+          ...doc.data()
         });
-        
-        console.log('🔍 DEBUG: Simple query returned:', answers.length, 'answers');
-        return answers;
-      } catch (simpleError) {
-        console.error('🔍 DEBUG: Simple query also failed:', simpleError);
-        return [];
-      }
+      });
+      
+      return answers;
+    } catch (indexError) {
+      // If index not ready, fall back to simple query
+      console.log('Index not ready, using simple query...');
+      
+      const simpleQuery = query(
+        collection(db, 'answers'),
+        where('doubtId', '==', doubtId)
+      );
+      
+      const simpleSnapshot = await getDocs(simpleQuery);
+      const answers = [];
+      
+      simpleSnapshot.forEach((doc) => {
+        answers.push({
+          id: doc.id,
+          ...doc.data()
+        });
+      });
+      
+      // Sort manually
+      answers.sort((a, b) => {
+        const aTime = a.timestamp?.toDate?.() || new Date(a.timestamp);
+        const bTime = b.timestamp?.toDate?.() || new Date(b.timestamp);
+        return aTime - bTime;
+      });
+      
+      return answers;
     }
-    
+  } catch (error) {
+    console.error('Error fetching answers:', error);
     return [];
   }
 };
+
 
 
 // ============ UTILITY FUNCTIONS ============
