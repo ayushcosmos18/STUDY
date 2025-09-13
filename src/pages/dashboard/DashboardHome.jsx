@@ -23,7 +23,7 @@ export default function DashboardHome() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between py-4 sm:py-6">
             <div className="flex items-center space-x-3 sm:space-x-6">
-              <div className="w-64 h-64 sm:w-12 sm:h-12 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-2xl sm:rounded-3xl flex items-center justify-center">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-2xl sm:rounded-3xl flex items-center justify-center">
                 <span className="text-white font-bold text-lg sm:text-xl">S</span>
               </div>
               <h1 className="text-lg sm:text-2xl font-poppins font-bold text-gradient">
