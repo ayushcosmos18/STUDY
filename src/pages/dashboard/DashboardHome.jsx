@@ -71,33 +71,18 @@ export default function DashboardHome() {
                 </svg>
               </button>
 
-              {/* <button className="p-2 sm:p-3 text-gray-400 hover:text-gray-600 relative">
-                <svg
-                  className="w-5 h-5 sm:w-6 sm:h-6"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15 17h5l-5 5v-5z"
-                  />
-                </svg>
-                <span className="absolute -top-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
-                  3
-                </span>
-              </button> */}
-
               <div className="flex items-center space-x-2 sm:space-x-4">                
-                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full overflow-hidden">
+                <Link
+                  to="/dashboard/profile"
+                  className="w-8 h-8 sm:w-10 sm:h-10 rounded-full overflow-hidden hover:ring-2 hover:ring-cyan-400 hover:ring-offset-2 transition-all duration-200 cursor-pointer"
+                  title="Profile Settings"
+                >
                    <img 
                      src="/profile.jpeg" 
                      alt="Profile" 
                      className="w-full h-full object-cover"
                    />
-                </div>
+                </Link>
                 <button
                   onClick={handleLogout}
                   className="text-sm sm:text-base text-red-600 hover:text-red-700 font-medium px-2 py-1 sm:px-4 sm:py-2 rounded-lg hover:bg-red-50 transition-colors"

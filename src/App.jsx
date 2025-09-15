@@ -17,6 +17,7 @@ import Browse from "./pages/dashboard/Browse";
 import MyNotes from "./pages/dashboard/MyNotes";
 import Bookmarks from "./pages/dashboard/Bookmarks";
 import TutoringHome from "./pages/dashboard/tutoring/TutoringHome";
+import ProfileUpdate from "./pages/dashboard/ProfileUpdate";
 import ProtectedRoute from "./components/ui/ProtectedRoute";
 import { ROUTES } from "./constants/routes";
 
@@ -77,6 +78,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <TutoringHome />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/profile"
+            element={
+              <ProtectedRoute>
+                <ProfileUpdate />
               </ProtectedRoute>
             }
           />
