@@ -3,15 +3,15 @@ import { Document, Page } from 'react-pdf';
 import { pdfjs } from 'react-pdf';
 
 pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
-console.log('pdfjs.version', pdfjs.version);
-
 
 const FilePreview = ({ file, url, fileName, onClose }) => {
   const [previewContent, setPreviewContent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [numPages, setNumPages] = useState(null);
+  const [showAllPages, setShowAllPages] = useState(false);
   const maxPreviewPages = 3;
+  const largeDocumentThreshold = 20;
 
   useEffect(() => {
     generatePreview();
@@ -87,6 +87,15 @@ const FilePreview = ({ file, url, fileName, onClose }) => {
     setError('Failed to load PDF document. Please try downloading the file.');
   };
 
+  const handleLoadAllPages = () => {
+    setShowAllPages(true);
+  };
+
+  const getPagesToDisplay = () => {
+    if (!numPages) return maxPreviewPages;
+    return showAllPages ? numPages : Math.min(numPages, maxPreviewPages);
+  };
+
   const renderPreviewContent = () => {
     if (loading) {
       return (
@@ -126,8 +135,27 @@ const FilePreview = ({ file, url, fileName, onClose }) => {
         );
 
       case 'pdf':
+        const pagesToDisplay = getPagesToDisplay();
+        const hasMorePages = numPages > maxPreviewPages;
+        const isLargeDocument = numPages > largeDocumentThreshold;
+
         return (
           <div className="space-y-3 sm:space-y-4">
+            {/* Warning for large documents */}
+            {isLargeDocument && !showAllPages && (
+              <div className="bg-yellow-50 border border-yellow-300 rounded-lg p-3 sm:p-4 flex items-start gap-3">
+                <svg className="w-5 h-5 sm:w-6 sm:h-6 text-yellow-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <div>
+                  <p className="text-yellow-800 text-xs sm:text-sm font-semibold">Large Document Warning</p>
+                  <p className="text-yellow-700 text-xs sm:text-sm mt-1">
+                    This PDF has {numPages} pages. Loading all pages may take some time and consume significant memory.
+                  </p>
+                </div>
+              </div>
+            )}
+
             <div className="pdf-container flex flex-col items-center">
               <Document
                 file={previewContent.content}
@@ -152,7 +180,7 @@ const FilePreview = ({ file, url, fileName, onClose }) => {
                 }
               >
                 {numPages && Array.from(
-                  new Array(Math.min(numPages, maxPreviewPages)),
+                  new Array(pagesToDisplay),
                   (el, index) => (
                     <div key={`page_${index + 1}`} className="mb-3 sm:mb-4 border rounded-lg overflow-hidden shadow-sm">
                       <Page
@@ -170,12 +198,42 @@ const FilePreview = ({ file, url, fileName, onClose }) => {
               </Document>
             </div>
             
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 sm:p-4">
-              <p className="text-blue-800 text-xs sm:text-sm">
-                <strong>Preview Limitation:</strong> Only the first {Math.min(numPages || maxPreviewPages, maxPreviewPages)} pages are shown. 
-                {numPages > maxPreviewPages && ` This document has ${numPages} pages total.`}
-              </p>
-            </div>
+            {/* Load All Pages Button */}
+            {hasMorePages && !showAllPages && (
+              <div className="flex justify-center">
+                <button
+                  onClick={handleLoadAllPages}
+                  className="bg-cyan-600 hover:bg-cyan-700 text-white font-medium py-2.5 sm:py-3 px-6 sm:px-8 rounded-lg transition-colors duration-200 shadow-md hover:shadow-lg flex items-center gap-2"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                  Load All {numPages} Pages
+                </button>
+              </div>
+            )}
+
+            {/* Info message */}
+            {!showAllPages && hasMorePages && (
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 sm:p-4">
+                <p className="text-blue-800 text-xs sm:text-sm">
+                  <strong>Preview Limitation:</strong> Currently showing the first {maxPreviewPages} pages. 
+                  This document has {numPages} pages total. Click the button above to load all pages.
+                </p>
+              </div>
+            )}
+
+            {/* Success message after loading all pages */}
+            {showAllPages && (
+              <div className="bg-green-50 border border-green-200 rounded-lg p-3 sm:p-4 flex items-start gap-3">
+                <svg className="w-5 h-5 sm:w-6 sm:h-6 text-green-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <p className="text-green-800 text-xs sm:text-sm">
+                  All {numPages} pages loaded successfully. Scroll down to view the complete document.
+                </p>
+              </div>
+            )}
           </div>
         );
 

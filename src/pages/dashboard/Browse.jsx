@@ -7,7 +7,7 @@ import PreviewModal from "../../components/ui/PreviewModal";
 export default function Browse() {
   const [uploads, setUploads] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState("personalized"); // "personalized" or "all"
+  const [filter, setFilter] = useState("personalized");
   const [userProfile, setUserProfile] = useState(null);
   const [previewModal, setPreviewModal] = useState({
     isOpen: false,
@@ -174,19 +174,11 @@ export default function Browse() {
                   {upload.description || "No description provided"}
                 </p>
 
-                {/* Meta Info */}
+                {/* Meta Info - Removed University and Year */}
                 <div className="space-y-2 mb-4 text-xs sm:text-sm">
                   <div className="flex justify-between">
                     <span className="text-gray-500">Subject:</span>
                     <span className="font-medium text-gray-700 truncate ml-2">{upload.subject}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-500">University:</span>
-                    <span className="font-medium text-gray-700 truncate ml-2">{upload.university}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-500">Year:</span>
-                    <span className="font-medium text-gray-700 truncate ml-2">{upload.academicYear}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-500">Uploaded:</span>
