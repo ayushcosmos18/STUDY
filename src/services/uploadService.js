@@ -66,16 +66,22 @@ export const uploadFile = async (file, metadata, onProgress) => {
     console.log("=== SAVING METADATA TO FIRESTORE ===");
 
     const firestoreData = {
-      // Required fields that match our security rules
+      // Required fields that match security rules
       title: metadata.title,
       description: metadata.description || "",
       subject: metadata.subject,
       tags: metadata.tags || [],
-      uploadedBy: metadata.uploadedBy, // This must be the current user's UID
+      uploadedBy: metadata.uploadedBy,
       uploaderName: metadata.uploaderName,
       university: metadata.university || "",
       academicYear: metadata.academicYear || "",
-      isPublic: metadata.isPublic !== false, // default to true
+      isPublic: metadata.isPublic !== false,
+
+      // NEW: Required filter fields
+      board: metadata.board,
+      gradeLevel: metadata.gradeLevel,
+      examType: metadata.examType,
+      uploaderRole: metadata.uploaderRole, // 'teacher' or 'student'
 
       // File information
       fileName: file.name,
@@ -112,7 +118,7 @@ export const uploadFile = async (file, metadata, onProgress) => {
     } catch (firestoreError) {
       console.error("❌ Firestore save error:", firestoreError);
 
-      // If Firestore fails, try to clean up Supabase file
+      // Cleanup Supabase file on error
       try {
         await supabase.storage.from(STORAGE_BUCKET).remove([uniqueFileName]);
         console.log("🧹 Cleaned up Supabase file after Firestore error");
@@ -120,11 +126,8 @@ export const uploadFile = async (file, metadata, onProgress) => {
         console.warn("Failed to cleanup Supabase file:", cleanupError);
       }
 
-      // Provide specific error message
       if (firestoreError.code === "permission-denied") {
-        throw new Error(
-          "Permission denied: Please check Firestore security rules"
-        );
+        throw new Error("Permission denied: Please check Firestore security rules");
       } else if (firestoreError.code === "unauthenticated") {
         throw new Error("Authentication required: Please log in again");
       } else {
@@ -136,6 +139,7 @@ export const uploadFile = async (file, metadata, onProgress) => {
     throw error;
   }
 };
+
 
 // Enhanced get all uploads with better error handling
 export const getAllUploads = async (limitCount = 50) => {

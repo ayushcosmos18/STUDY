@@ -33,7 +33,7 @@ export default function DashboardHome() {
 
             <div className="flex items-center space-x-2 sm:space-x-6">
               {/* Search - Hidden on mobile, shown on tablet+ */}
-              <div className="relative hidden md:block">
+              {/* <div className="relative hidden md:block">
                 <input
                   type="text"
                   placeholder="Search resources..."
@@ -52,10 +52,10 @@ export default function DashboardHome() {
                     d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
                   />
                 </svg>
-              </div>
+              </div> */}
 
               {/* Search icon for mobile */}
-              <button className="p-2 text-gray-400 hover:text-gray-600 md:hidden">
+              {/* <button className="p-2 text-gray-400 hover:text-gray-600 md:hidden">
                 <svg
                   className="w-6 h-6"
                   fill="none"
@@ -69,7 +69,7 @@ export default function DashboardHome() {
                     d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
                   />
                 </svg>
-              </button>
+              </button> */}
 
               <div className="flex items-center space-x-2 sm:space-x-4">                
                 <Link

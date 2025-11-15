@@ -7,10 +7,18 @@ import { Link, useNavigate } from "react-router-dom";
 const initialFormStep1 = { email: "", password: "", confirmPassword: "" };
 const initialFormStep2 = {
   institution: "",
-  studentType: "", // New field to distinguish between college/school
+  studentType: "", // school | college | teacher
   academicYear: "",
-  schoolClass: "", // New field for school students
+  schoolClass: "",
   subjectInterests: "",
+  // Teacher-specific fields
+  fullName: "",
+  teachingSubjects: "",
+  yearsOfExperience: "",
+  qualifications: "",
+  teachingBoard: "",
+  bio: "",
+  profileVisible: true,
 };
 
 // Tooltip component for field descriptions
@@ -78,7 +86,6 @@ export default function Register() {
     try {
       await registerWithGoogle();
       console.log("Google registration successful");
-      // Show success message and redirect
       setRegistrationComplete(true);
     } catch (err) {
       console.error("Google registration error:", err);
@@ -99,23 +106,35 @@ export default function Register() {
   const handleStep2Submit = async (e) => {
     e.preventDefault();
 
-    // Validation based on student type
+    const isTeacher = formStep2.studentType === "teacher";
     const isSchoolStudent = formStep2.studentType === "school";
-    const requiredFields = [
-      formStep2.institution,
-      formStep2.studentType,
-      formStep2.subjectInterests,
-    ];
+    const isCollegeStudent = formStep2.studentType === "college";
 
-    if (isSchoolStudent) {
-      requiredFields.push(formStep2.schoolClass);
+    // Validation based on user type
+    if (isTeacher) {
+      // Required fields for teachers
+      if (!formStep2.fullName || !formStep2.institution || !formStep2.teachingSubjects) {
+        setError("Please fill all required fields (marked with *).");
+        return;
+      }
     } else {
-      requiredFields.push(formStep2.academicYear);
-    }
+      // Required fields for students
+      const requiredFields = [
+        formStep2.institution,
+        formStep2.studentType,
+        formStep2.subjectInterests,
+      ];
 
-    if (requiredFields.some((field) => !field)) {
-      setError("Please fill all the fields.");
-      return;
+      if (isSchoolStudent) {
+        requiredFields.push(formStep2.schoolClass);
+      } else if (isCollegeStudent) {
+        requiredFields.push(formStep2.academicYear);
+      }
+
+      if (requiredFields.some((field) => !field)) {
+        setError("Please fill all the required fields.");
+        return;
+      }
     }
 
     setError("");
@@ -123,34 +142,56 @@ export default function Register() {
 
     try {
       console.log("Creating Firebase user...");
-      // Step 1: Create Firebase user
       const userCredential = await registerUser(
         formStep1.email,
         formStep1.password
       );
       console.log("User created:", userCredential.user.uid);
 
-      // Prepare user profile data
+      // Determine role based on studentType
+      let role = "school_student";
+      if (isTeacher) {
+        role = "teacher";
+      } else if (isSchoolStudent) {
+        role = "school_student";
+      } else if (isCollegeStudent) {
+        role = "college_student";
+      }
+
+      // Base profile data
       const profileData = {
         email: formStep1.email,
+        role: role, // NEW: Add role field
         institution: formStep2.institution,
-        studentType: formStep2.studentType,
-        subjectInterests: formStep2.subjectInterests,
         displayName: userCredential.user.email.split("@")[0],
-        fullName: userCredential.user.email.split("@")[0],
         profileCreated: true,
-        emailVerified: true, // Set as true since we're not requiring verification
+        emailVerified: true,
         registeredAt: new Date(),
       };
 
-      // Add appropriate academic level field
-      if (isSchoolStudent) {
-        profileData.schoolClass = formStep2.schoolClass;
+      // Add teacher-specific fields
+      if (isTeacher) {
+        profileData.fullName = formStep2.fullName;
+        profileData.teachingSubjects = formStep2.teachingSubjects;
+        profileData.expertise = formStep2.teachingSubjects.split(",").map(s => s.trim());
+        profileData.yearsOfExperience = formStep2.yearsOfExperience ? parseInt(formStep2.yearsOfExperience) : 0;
+        profileData.qualifications = formStep2.qualifications || "";
+        profileData.teachingBoard = formStep2.teachingBoard || "";
+        profileData.bio = formStep2.bio || "";
+        profileData.profileVisible = formStep2.profileVisible;
       } else {
-        profileData.academicYear = formStep2.academicYear;
+        // Student-specific fields
+        profileData.fullName = userCredential.user.email.split("@")[0];
+        profileData.studentType = formStep2.studentType;
+        profileData.subjectInterests = formStep2.subjectInterests;
+
+        if (isSchoolStudent) {
+          profileData.schoolClass = formStep2.schoolClass;
+        } else if (isCollegeStudent) {
+          profileData.academicYear = formStep2.academicYear;
+        }
       }
 
-      // Step 2: Save user profile to Firestore
       console.log("Saving user profile...");
       await saveUserProfile(userCredential.user.uid, profileData);
 
@@ -161,7 +202,6 @@ export default function Register() {
       console.error("Registration error details:", err);
       setLoading(false);
 
-      // Better error handling
       if (err.code === "auth/too-many-requests") {
         setError(
           "Registration temporarily unavailable. Please wait a few minutes and try again."
@@ -180,23 +220,29 @@ export default function Register() {
     }
   };
 
-  // Reset academic fields when student type changes
+  // Reset fields when student type changes
   const handleStudentTypeChange = (value) => {
     setFormStep2({
       ...formStep2,
       studentType: value,
       academicYear: "",
       schoolClass: "",
+      // Clear teacher fields if switching away from teacher
+      fullName: "",
+      teachingSubjects: "",
+      yearsOfExperience: "",
+      qualifications: "",
+      teachingBoard: "",
+      bio: "",
     });
   };
 
-  // Show success message and redirect to login after successful registration
+  // Show success message and redirect to login
   if (registrationComplete) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center p-4 sm:p-8">
         <div className="w-full max-w-md sm:max-w-lg">
           <div className="card p-6 sm:p-8 lg:p-12 text-center">
-            {/* Success Icon */}
             <div className="w-16 h-16 sm:w-20 sm:h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
               <svg
                 className="w-8 h-8 sm:w-10 sm:h-10 text-green-600"
@@ -218,16 +264,14 @@ export default function Register() {
             </h2>
             <p className="text-sm sm:text-base text-gray-600 mb-4 sm:mb-6">
               Welcome to Study Vault, <strong>{formStep1.email || "new user"}</strong>! Your
-              account has been created and you can now log in to access all
-              features.
+              account has been created and you can now log in to access all features.
             </p>
 
             <div className="bg-green-50 border border-green-200 rounded-2xl p-3 sm:p-4 mb-4 sm:mb-6">
               <p className="text-green-800 text-xs sm:text-sm">
                 <strong>What's next?</strong>
                 <br />
-                Click "Go to Login" to sign in and start sharing study materials
-                with fellow students!
+                Click "Go to Login" to sign in and start sharing study materials with fellow students!
               </p>
             </div>
 
@@ -235,15 +279,10 @@ export default function Register() {
               <button
                 onClick={async () => {
                   try {
-                    // Import the logout function at the top of your file
-                    const { logoutUser } = await import(
-                      "../../services/authService"
-                    );
                     await logoutUser();
                     navigate("/login");
                   } catch (error) {
                     console.error("Error signing out:", error);
-                    // Even if logout fails, still navigate to login
                     navigate("/login");
                   }
                 }}
@@ -384,7 +423,6 @@ export default function Register() {
                   />
                 </div>
 
-                {/* Password validation hints */}
                 <div className="bg-blue-50 border border-blue-200 rounded-2xl p-3 sm:p-4">
                   <p className="text-blue-800 text-xs sm:text-sm">
                     <strong>Password Requirements:</strong>
@@ -402,7 +440,6 @@ export default function Register() {
                   Continue to Step 2
                 </button>
 
-                {/* Google Sign Up Button */}
                 <div className="relative">
                   <div className="absolute inset-0 flex items-center">
                     <div className="w-full border-t border-gray-300" />
@@ -442,37 +479,17 @@ export default function Register() {
           {step === 2 && (
             <div>
               <h3 className="text-lg sm:text-xl lg:text-2xl font-semibold text-gray-800 mb-6 sm:mb-8 text-center">
-                Academic Information
+                {formStep2.studentType === "teacher" ? "Teacher Profile" : "Academic Information"}
               </h3>
               <form onSubmit={handleStep2Submit} className="space-y-6 sm:space-y-8">
+                
+                {/* User Type Selection */}
                 <div className="space-y-2 sm:space-y-3">
                   <div className="flex items-center">
                     <label className="block text-sm sm:text-base font-medium text-gray-700">
-                      Institution *
+                      I am a *
                     </label>
-                    <FieldTooltip description="Enter the full name of your school, university, or college. This helps us connect you with students from your institution and provide relevant academic resources." />
-                  </div>
-                  <input
-                    type="text"
-                    placeholder="Your school, university or college name"
-                    className="input-field w-full"
-                    value={formStep2.institution}
-                    onChange={(e) =>
-                      setFormStep2({
-                        ...formStep2,
-                        institution: e.target.value,
-                      })
-                    }
-                    required
-                  />
-                </div>
-
-                <div className="space-y-2 sm:space-y-3">
-                  <div className="flex items-center">
-                    <label className="block text-sm sm:text-base font-medium text-gray-700">
-                      Student Type *
-                    </label>
-                    <FieldTooltip description="Select whether you're a school student (K-12) or college/university student. This helps us customize the experience and content for your education level." />
+                    <FieldTooltip description="Select your role: School Student (K-12), College/University Student, or Teacher. This helps us customize your experience." />
                   </div>
                   <select
                     className="input-field w-full"
@@ -480,110 +497,291 @@ export default function Register() {
                     onChange={(e) => handleStudentTypeChange(e.target.value)}
                     required
                   >
-                    <option value="">Select student type</option>
+                    <option value="">Select your role</option>
                     <option value="school">School Student (K-12)</option>
                     <option value="college">College/University Student</option>
+                    <option value="teacher">Teacher</option>
                   </select>
                 </div>
 
-                {/* Conditional Academic Level Field */}
-                {formStep2.studentType === "school" && (
-                  <div className="space-y-2 sm:space-y-3">
-                    <div className="flex items-center">
-                      <label className="block text-sm sm:text-base font-medium text-gray-700">
-                        Class/Grade *
-                      </label>
-                      <FieldTooltip description="Select your current class or grade level. This helps us provide age-appropriate study materials and connect you with classmates." />
+                {/* TEACHER-SPECIFIC FIELDS */}
+                {formStep2.studentType === "teacher" && (
+                  <>
+                    <div className="space-y-2 sm:space-y-3">
+                      <div className="flex items-center">
+                        <label className="block text-sm sm:text-base font-medium text-gray-700">
+                          Full Name *
+                        </label>
+                        <FieldTooltip description="Enter your full name as you'd like it to appear on your profile." />
+                      </div>
+                      <input
+                        type="text"
+                        placeholder="e.g., Dr. Rajesh Kumar"
+                        className="input-field w-full"
+                        value={formStep2.fullName}
+                        onChange={(e) =>
+                          setFormStep2({ ...formStep2, fullName: e.target.value })
+                        }
+                        required
+                      />
                     </div>
-                    <select
-                      className="input-field w-full"
-                      value={formStep2.schoolClass}
-                      onChange={(e) =>
-                        setFormStep2({
-                          ...formStep2,
-                          schoolClass: e.target.value,
-                        })
-                      }
-                      required
-                    >
-                      <option value="">Select your class</option>
-                      {Array.from({ length: 12 }, (_, i) => i + 1).map((classNum) => (
-                        <option key={classNum} value={`Class ${classNum}`}>
-                          Class {classNum}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+
+                    <div className="space-y-2 sm:space-y-3">
+                      <div className="flex items-center">
+                        <label className="block text-sm sm:text-base font-medium text-gray-700">
+                          Institution *
+                        </label>
+                        <FieldTooltip description="Enter the school, college, or institution where you teach." />
+                      </div>
+                      <input
+                        type="text"
+                        placeholder="e.g., Delhi Public School"
+                        className="input-field w-full"
+                        value={formStep2.institution}
+                        onChange={(e) =>
+                          setFormStep2({ ...formStep2, institution: e.target.value })
+                        }
+                        required
+                      />
+                    </div>
+
+                    <div className="space-y-2 sm:space-y-3">
+                      <div className="flex items-center">
+                        <label className="block text-sm sm:text-base font-medium text-gray-700">
+                          Teaching Subjects *
+                        </label>
+                        <FieldTooltip description="List the subjects you teach, separated by commas. Example: Mathematics, Physics, Chemistry" />
+                      </div>
+                      <input
+                        type="text"
+                        placeholder="e.g., Mathematics, Physics, Chemistry"
+                        className="input-field w-full"
+                        value={formStep2.teachingSubjects}
+                        onChange={(e) =>
+                          setFormStep2({ ...formStep2, teachingSubjects: e.target.value })
+                        }
+                        required
+                      />
+                      <p className="text-xs sm:text-sm text-gray-500">
+                        Separate multiple subjects with commas
+                      </p>
+                    </div>
+
+                    <div className="space-y-2 sm:space-y-3">
+                      <div className="flex items-center">
+                        <label className="block text-sm sm:text-base font-medium text-gray-700">
+                          Teaching Board
+                        </label>
+                        <FieldTooltip description="Select the board you teach for (CBSE, ICSE, State Board, etc.)" />
+                      </div>
+                      <select
+                        className="input-field w-full"
+                        value={formStep2.teachingBoard}
+                        onChange={(e) =>
+                          setFormStep2({ ...formStep2, teachingBoard: e.target.value })
+                        }
+                      >
+                        <option value="">Select teaching board (optional)</option>
+                        <option value="CBSE">CBSE</option>
+                        <option value="ICSE">ICSE/ISC</option>
+                        <option value="State Board">State Board</option>
+                        <option value="IB">International Baccalaureate (IB)</option>
+                        <option value="Cambridge">Cambridge (IGCSE)</option>
+                        <option value="University">University</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+
+                    <div className="space-y-2 sm:space-y-3">
+                      <div className="flex items-center">
+                        <label className="block text-sm sm:text-base font-medium text-gray-700">
+                          Years of Experience
+                        </label>
+                        <FieldTooltip description="How many years have you been teaching?" />
+                      </div>
+                      <input
+                        type="number"
+                        min="0"
+                        max="50"
+                        placeholder="e.g., 5"
+                        className="input-field w-full"
+                        value={formStep2.yearsOfExperience}
+                        onChange={(e) =>
+                          setFormStep2({ ...formStep2, yearsOfExperience: e.target.value })
+                        }
+                      />
+                    </div>
+
+                    <div className="space-y-2 sm:space-y-3">
+                      <div className="flex items-center">
+                        <label className="block text-sm sm:text-base font-medium text-gray-700">
+                          Qualifications
+                        </label>
+                        <FieldTooltip description="Enter your educational qualifications (degrees, certifications, etc.)" />
+                      </div>
+                      <input
+                        type="text"
+                        placeholder="e.g., M.Sc. Mathematics, B.Ed."
+                        className="input-field w-full"
+                        value={formStep2.qualifications}
+                        onChange={(e) =>
+                          setFormStep2({ ...formStep2, qualifications: e.target.value })
+                        }
+                      />
+                    </div>
+
+                    <div className="space-y-2 sm:space-y-3">
+                      <div className="flex items-center">
+                        <label className="block text-sm sm:text-base font-medium text-gray-700">
+                          About You
+                        </label>
+                        <FieldTooltip description="Write a brief introduction about yourself, your teaching style, or your expertise." />
+                      </div>
+                      <textarea
+                        rows="4"
+                        placeholder="Tell students about yourself, your teaching experience, and what makes your classes special..."
+                        className="input-field w-full"
+                        value={formStep2.bio}
+                        onChange={(e) =>
+                          setFormStep2({ ...formStep2, bio: e.target.value })
+                        }
+                      />
+                    </div>
+
+                    <div className="flex items-center space-x-3 bg-blue-50 border border-blue-200 rounded-2xl p-4">
+                      <input
+                        type="checkbox"
+                        id="profileVisible"
+                        checked={formStep2.profileVisible}
+                        onChange={(e) =>
+                          setFormStep2({ ...formStep2, profileVisible: e.target.checked })
+                        }
+                        className="w-5 h-5 text-cyan-600 border-gray-300 rounded focus:ring-cyan-500"
+                      />
+                      <label htmlFor="profileVisible" className="text-sm text-gray-700 cursor-pointer">
+                        <strong>Show my profile in Teacher Directory</strong>
+                        <br />
+                        <span className="text-xs text-gray-600">
+                          Students will be able to view your profile and access your study materials
+                        </span>
+                      </label>
+                    </div>
+                  </>
                 )}
 
-                {formStep2.studentType === "college" && (
-                  <div className="space-y-2 sm:space-y-3">
-                    <div className="flex items-center">
-                      <label className="block text-sm sm:text-base font-medium text-gray-700">
-                        Academic Year *
-                      </label>
-                      <FieldTooltip description="Select your current year of study. This helps us recommend study materials appropriate for your academic level and connect you with peers at a similar stage." />
+                {/* STUDENT-SPECIFIC FIELDS */}
+                {(formStep2.studentType === "school" || formStep2.studentType === "college") && (
+                  <>
+                    <div className="space-y-2 sm:space-y-3">
+                      <div className="flex items-center">
+                        <label className="block text-sm sm:text-base font-medium text-gray-700">
+                          Institution *
+                        </label>
+                        <FieldTooltip description="Enter the full name of your school, university, or college." />
+                      </div>
+                      <input
+                        type="text"
+                        placeholder="Your school, university or college name"
+                        className="input-field w-full"
+                        value={formStep2.institution}
+                        onChange={(e) =>
+                          setFormStep2({ ...formStep2, institution: e.target.value })
+                        }
+                        required
+                      />
                     </div>
-                    <select
-                      className="input-field w-full"
-                      value={formStep2.academicYear}
-                      onChange={(e) =>
-                        setFormStep2({
-                          ...formStep2,
-                          academicYear: e.target.value,
-                        })
-                      }
-                      required
-                    >
-                      <option value="">Select your year</option>
-                      <option value="1st Year">1st Year</option>
-                      <option value="2nd Year">2nd Year</option>
-                      <option value="3rd Year">3rd Year</option>
-                      <option value="4th Year">4th Year</option>
-                      <option value="5th Year">5th Year</option>
-                      <option value="Graduate">Graduate</option>
-                      <option value="Masters">Masters</option>
-                      <option value="PhD">PhD</option>
-                    </select>
-                  </div>
-                )}
 
-                <div className="space-y-2 sm:space-y-3">
-                  <div className="flex items-center">
-                    <label className="block text-sm sm:text-base font-medium text-gray-700">
-                      Subjects of Interest *
-                    </label>
-                    <FieldTooltip description="List the subjects or fields you're studying or interested in. This helps us personalize your dashboard with relevant study materials, notes, and resources. You can always update this later in your profile settings." />
-                  </div>
-                  <input
-                    type="text"
-                    placeholder={
-                      formStep2.studentType === "school"
-                        ? "e.g., Math, Science, English, History"
-                        : "e.g., Computer Science, Mathematics, Physics"
-                    }
-                    className="input-field w-full"
-                    value={formStep2.subjectInterests}
-                    onChange={(e) =>
-                      setFormStep2({
-                        ...formStep2,
-                        subjectInterests: e.target.value,
-                      })
-                    }
-                    required
-                  />
-                  <p className="text-xs sm:text-sm text-gray-500">
-                    Separate multiple subjects with commas
-                  </p>
-                </div>
+                    {formStep2.studentType === "school" && (
+                      <div className="space-y-2 sm:space-y-3">
+                        <div className="flex items-center">
+                          <label className="block text-sm sm:text-base font-medium text-gray-700">
+                            Class/Grade *
+                          </label>
+                          <FieldTooltip description="Select your current class or grade level." />
+                        </div>
+                        <select
+                          className="input-field w-full"
+                          value={formStep2.schoolClass}
+                          onChange={(e) =>
+                            setFormStep2({ ...formStep2, schoolClass: e.target.value })
+                          }
+                          required
+                        >
+                          <option value="">Select your class</option>
+                          {Array.from({ length: 12 }, (_, i) => i + 1).map((classNum) => (
+                            <option key={classNum} value={`Class ${classNum}`}>
+                              Class {classNum}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+
+                    {formStep2.studentType === "college" && (
+                      <div className="space-y-2 sm:space-y-3">
+                        <div className="flex items-center">
+                          <label className="block text-sm sm:text-base font-medium text-gray-700">
+                            Academic Year *
+                          </label>
+                          <FieldTooltip description="Select your current year of study." />
+                        </div>
+                        <select
+                          className="input-field w-full"
+                          value={formStep2.academicYear}
+                          onChange={(e) =>
+                            setFormStep2({ ...formStep2, academicYear: e.target.value })
+                          }
+                          required
+                        >
+                          <option value="">Select your year</option>
+                          <option value="1st Year">1st Year</option>
+                          <option value="2nd Year">2nd Year</option>
+                          <option value="3rd Year">3rd Year</option>
+                          <option value="4th Year">4th Year</option>
+                          <option value="5th Year">5th Year</option>
+                          <option value="Graduate">Graduate</option>
+                          <option value="Masters">Masters</option>
+                          <option value="PhD">PhD</option>
+                        </select>
+                      </div>
+                    )}
+
+                    <div className="space-y-2 sm:space-y-3">
+                      <div className="flex items-center">
+                        <label className="block text-sm sm:text-base font-medium text-gray-700">
+                          Subjects of Interest *
+                        </label>
+                        <FieldTooltip description="List the subjects you're studying or interested in." />
+                      </div>
+                      <input
+                        type="text"
+                        placeholder={
+                          formStep2.studentType === "school"
+                            ? "e.g., Math, Science, English, History"
+                            : "e.g., Computer Science, Mathematics, Physics"
+                        }
+                        className="input-field w-full"
+                        value={formStep2.subjectInterests}
+                        onChange={(e) =>
+                          setFormStep2({ ...formStep2, subjectInterests: e.target.value })
+                        }
+                        required
+                      />
+                      <p className="text-xs sm:text-sm text-gray-500">
+                        Separate multiple subjects with commas
+                      </p>
+                    </div>
+                  </>
+                )}
 
                 <div className="bg-green-50 border border-green-200 rounded-2xl p-3 sm:p-4">
                   <p className="text-green-800 text-xs sm:text-sm">
                     <strong>Ready to join Study Vault?</strong>
                     <br />
-                    After clicking "Create Account", you'll be redirected to
-                    login and can start accessing all study materials
-                    immediately!
+                    After clicking "Create Account", you'll be redirected to login and can start
+                    {formStep2.studentType === "teacher" 
+                      ? " sharing your teaching materials" 
+                      : " accessing study materials"} immediately!
                   </p>
                 </div>
 
