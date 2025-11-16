@@ -135,8 +135,7 @@ export default function DashboardHome() {
               </svg>
               <span className="text-sm">Browse</span>
             </Link>
-            <Link to="/dashboard/teachers" className="flex-shrink-0 flex items-center space-x-2 px-3 py-2 rounded-xl text-gray-700 bg-gray-100">
-              <span className="text-sm">👨‍🏫</span>
+            <Link to="/dashboard/teachers" className="flex-shrink-0 flex items-center space-x-2 px-3 py-2 rounded-xl text-gray-700 bg-gray-100">\
               <span className="text-sm">Teachers</span>
             </Link>
             <Link to="/dashboard/my-notes" className="flex-shrink-0 flex items-center space-x-2 px-3 py-2 rounded-xl text-gray-700 bg-gray-100">
@@ -198,7 +197,6 @@ export default function DashboardHome() {
               to="/dashboard/teachers"
               className="flex items-center space-x-4 p-4 rounded-2xl text-gray-700 hover:bg-gray-100 transition-colors"
             >
-              <span className="text-2xl">👨‍🏫</span>
               <span className="text-lg">Teacher Directory</span>
             </Link>
 
