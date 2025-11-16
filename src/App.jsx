@@ -19,6 +19,8 @@ import Bookmarks from "./pages/dashboard/Bookmarks";
 import TutoringHome from "./pages/dashboard/tutoring/TutoringHome";
 import ProfileUpdate from "./pages/dashboard/ProfileUpdate";
 import ProtectedRoute from "./components/ui/ProtectedRoute";
+import Teachers from "./pages/dashboard/Teachers";
+import TeacherProfile from "./pages/dashboard/TeacherProfile";
 import { ROUTES } from "./constants/routes";
 
 export default function App() {
@@ -86,6 +88,22 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <ProfileUpdate />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/teachers"
+            element={
+              <ProtectedRoute>
+                <Teachers />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/teachers/:teacherId"
+            element={
+              <ProtectedRoute>
+                <TeacherProfile />
               </ProtectedRoute>
             }
           />

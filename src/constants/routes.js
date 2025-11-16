@@ -14,6 +14,10 @@ export const ROUTES = {
   BOOKMARKS: "/dashboard/bookmarks",
   PROFILE: "/dashboard/profile",
   
+  // NEW: Teacher routes
+  TEACHERS: "/dashboard/teachers",
+  TEACHER_PROFILE: "/dashboard/teachers/:teacherId",
+  
   // Tutoring routes
   TUTORING: "/dashboard/tutoring",
   ASK_DOUBT: "/dashboard/tutoring/ask",
