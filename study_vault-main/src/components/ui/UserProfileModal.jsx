@@ -12,6 +12,8 @@ export default function UserProfileModal({ isOpen, onClose, userId }) {
     }
   }, [isOpen, userId]);
 
+  
+
   const fetchUser = async () => {
     setLoading(true);
     try {
