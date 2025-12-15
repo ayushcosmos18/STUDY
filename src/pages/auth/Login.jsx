@@ -106,9 +106,11 @@ export default function Login() {
         {/* Header */}
         <div className="text-center mb-6 sm:mb-8">
           <div className="flex items-center justify-center mb-4 sm:mb-6">
-            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-2xl sm:rounded-3xl flex items-center justify-center">
-              <span className="text-white font-bold text-xl sm:text-3xl">S</span>
-            </div>
+            <img 
+  src="/fvcn.png" 
+  alt="Study Vault Logo" 
+  className="w-12 h-12 sm:w-16 sm:h-16 object-contain" 
+/>
           </div>
           <h2 className="text-xl sm:text-2xl lg:text-3xl font-poppins font-bold text-gray-800 mb-2">
             Welcome back

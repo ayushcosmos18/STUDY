@@ -11,9 +11,11 @@ import {
   signOut,
   setPersistence,
   browserLocalPersistence,
-  updateProfile
+  updateProfile,
+  deleteUser // NEW: Import deleteUser
 } from "firebase/auth";
-import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore";
+import { doc, setDoc, getDoc, deleteDoc, serverTimestamp } from "firebase/firestore"; // NEW: Import deleteDoc
+import { getUserUploads, deleteUpload } from "./uploadService"; // NEW: Import upload services
 
 // Set default persistence to local (keeps user logged in)
 const setDefaultPersistence = async () => {
@@ -165,4 +167,42 @@ export const logoutUser = () => {
 // Create user profile after email registration
 export const createUserProfileAfterRegistration = (user, profileData) => {
   return createUserProfile(user, profileData);
+};
+
+// NEW: Delete Account Function
+export const deleteAccount = async () => {
+  const user = auth.currentUser;
+  if (!user) throw new Error("No user logged in");
+
+  try {
+    console.log("Starting account deletion process...");
+
+    // 1. Delete User Uploads (Files + Metadata)
+    // We import this from uploadService to avoid code duplication
+    console.log("Fetching and deleting user uploads...");
+    const uploads = await getUserUploads(user.uid);
+    
+    // Process deletions in parallel for speed
+    const deletePromises = uploads.map(upload => 
+      deleteUpload(upload.id, upload.storagePath)
+        .catch(err => console.error(`Failed to delete upload ${upload.id}:`, err))
+    );
+    await Promise.all(deletePromises);
+
+    // 2. Delete User Profile Document in Firestore
+    console.log("Deleting user profile...");
+    const userRef = doc(db, "users", user.uid);
+    await deleteDoc(userRef);
+
+    // 3. Delete Authentication Record
+    // Note: If the user hasn't logged in recently, this might throw 'auth/requires-recent-login'
+    console.log("Deleting auth account...");
+    await deleteUser(user);
+    
+    console.log("Account deleted successfully");
+    return true;
+  } catch (error) {
+    console.error("Error deleting account:", error);
+    throw error;
+  }
 };

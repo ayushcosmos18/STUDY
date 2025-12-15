@@ -7,6 +7,9 @@ import {
   Navigate,
 } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
+import { ROUTES } from "./constants/routes";
+
+// Page Imports
 import LandingPage from "./pages/landing/LandingPage";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
@@ -18,10 +21,14 @@ import MyNotes from "./pages/dashboard/MyNotes";
 import Bookmarks from "./pages/dashboard/Bookmarks";
 import TutoringHome from "./pages/dashboard/tutoring/TutoringHome";
 import ProfileUpdate from "./pages/dashboard/ProfileUpdate";
-import ProtectedRoute from "./components/ui/ProtectedRoute";
 import Teachers from "./pages/dashboard/Teachers";
 import TeacherProfile from "./pages/dashboard/TeacherProfile";
-import { ROUTES } from "./constants/routes";
+import Notifications from "./pages/dashboard/Notifications";
+import AdminUsers from "./pages/dashboard/AdminUsers"; // <--- Admin Page
+
+// Component Imports
+import ProtectedRoute from "./components/ui/ProtectedRoute";
+import DashboardLayout from "./components/layout/DashboardLayout";
 
 export default function App() {
   return (
@@ -34,79 +41,33 @@ export default function App() {
           <Route path={ROUTES.REGISTER} element={<Register />} />
           <Route path={ROUTES.FORGOT_PASSWORD} element={<ForgotPassword />} />
 
-          {/* Protected Dashboard Routes - No email verification required */}
+          {/* Protected Dashboard Routes Wrapped in Layout */}
           <Route
-            path={ROUTES.DASHBOARD}
             element={
               <ProtectedRoute>
-                <DashboardHome />
+                <DashboardLayout />
               </ProtectedRoute>
             }
-          />
-          <Route
-            path="/dashboard/upload"
-            element={
-              <ProtectedRoute>
-                <Upload />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/dashboard/browse"
-            element={
-              <ProtectedRoute>
-                <Browse />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/dashboard/my-notes"
-            element={
-              <ProtectedRoute>
-                <MyNotes />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/dashboard/bookmarks"
-            element={
-              <ProtectedRoute>
-                <Bookmarks />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/dashboard/tutoring/*"
-            element={
-              <ProtectedRoute>
-                <TutoringHome />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/dashboard/profile"
-            element={
-              <ProtectedRoute>
-                <ProfileUpdate />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/dashboard/teachers"
-            element={
-              <ProtectedRoute>
-                <Teachers />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/dashboard/teachers/:teacherId"
-            element={
-              <ProtectedRoute>
-                <TeacherProfile />
-              </ProtectedRoute>
-            }
-          />
+          >
+            <Route path={ROUTES.DASHBOARD} element={<DashboardHome />} />
+            
+            {/* New Features */}
+            <Route path="/dashboard/notifications" element={<Notifications />} />
+            <Route path="/dashboard/admin" element={<AdminUsers />} />
+            
+            <Route path="/dashboard/upload" element={<Upload />} />
+            <Route path="/dashboard/browse" element={<Browse />} />
+            <Route path="/dashboard/my-notes" element={<MyNotes />} />
+            <Route path="/dashboard/bookmarks" element={<Bookmarks />} />
+            
+            {/* Tutoring (Has nested routes internally) */}
+            <Route path="/dashboard/tutoring/*" element={<TutoringHome />} />
+            
+            <Route path="/dashboard/profile" element={<ProfileUpdate />} />
+            <Route path="/dashboard/teachers" element={<Teachers />} />
+            <Route path="/dashboard/teachers/:teacherId" element={<TeacherProfile />} />
+          </Route>
+
           {/* Fallback redirect */}
           <Route path="*" element={<Navigate to={ROUTES.LANDING} replace />} />
         </Routes>

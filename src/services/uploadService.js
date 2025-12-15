@@ -10,7 +10,10 @@ import {
   limit,
   doc,
   deleteDoc,
+  updateDoc,
   serverTimestamp,
+  arrayUnion, 
+  arrayRemove
 } from "firebase/firestore";
 import { db } from "./firebase";
 
@@ -187,8 +190,8 @@ export const getUserUploads = async (userId) => {
     const uploadsRef = collection(db, "uploads");
     const q = query(
       uploadsRef,
-      where("uploadedBy", "==", userId),
-      orderBy("uploadedAt", "desc")
+      where("uploadedBy", "==", userId)
+      // orderBy("uploadedAt", "desc") <--- REMOVE THIS LINE
     );
 
     const querySnapshot = await getDocs(q);
@@ -202,6 +205,11 @@ export const getUserUploads = async (userId) => {
         uploadedAt:
           data.uploadedAt?.toDate?.() || data.uploadedAt || data.createdAt,
       });
+    });
+    uploads.sort((a, b) => {
+      const dateA = new Date(a.uploadedAt);
+      const dateB = new Date(b.uploadedAt);
+      return dateB - dateA; // Descending order (newest first)
     });
 
     console.log(`✅ Found ${uploads.length} uploads for user`);
@@ -249,6 +257,20 @@ export const getPersonalizedUploads = async (userProfile, limitCount = 20) => {
   }
 };
 
+export const updateUpload = async (uploadId, updateData) => {
+  try {
+    const uploadRef = doc(db, "uploads", uploadId);
+    await updateDoc(uploadRef, {
+      ...updateData,
+      updatedAt: serverTimestamp(),
+    });
+    return { success: true };
+  } catch (error) {
+    console.error("Error updating upload:", error);
+    throw error;
+  }
+};
+
 // Delete upload
 export const deleteUpload = async (uploadId, storagePath) => {
   try {
@@ -269,4 +291,45 @@ export const deleteUpload = async (uploadId, storagePath) => {
     console.error("Error deleting upload:", error);
     throw error;
   }
+};
+
+export const grantAccess = async (fileId, userId) => {
+  try {
+    const fileRef = doc(db, "uploads", fileId);
+    await updateDoc(fileRef, {
+      allowedUsers: arrayUnion(userId)
+    });
+    return { success: true };
+  } catch (error) {
+    console.error("Error granting access:", error);
+    throw error;
+  }
+};
+
+// Revoke access from a user
+export const revokeAccess = async (fileId, userId) => {
+  try {
+    const fileRef = doc(db, "uploads", fileId);
+    await updateDoc(fileRef, {
+      allowedUsers: arrayRemove(userId)
+    });
+    return { success: true };
+  } catch (error) {
+    console.error("Error revoking access:", error);
+    throw error;
+  }
+};
+
+// Check if a user has access to a file
+export const checkAccess = (file, userId) => {
+  // 1. If public, everyone has access
+  if (file.isPublic) return true;
+  
+  // 2. If owner, has access
+  if (file.uploadedBy === userId) return true;
+  
+  // 3. If in allowed list, has access
+  if (file.allowedUsers && file.allowedUsers.includes(userId)) return true;
+  
+  return false;
 };

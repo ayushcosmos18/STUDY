@@ -318,9 +318,11 @@ export default function Register() {
         {/* Header */}
         <div className="text-center mb-8 sm:mb-12">
           <div className="flex items-center justify-center mb-6 sm:mb-8">
-            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-2xl sm:rounded-3xl flex items-center justify-center">
-              <span className="text-white font-bold text-xl sm:text-3xl">S</span>
-            </div>
+            <img 
+  src="/fvcn.png" 
+  alt="Study Vault Logo" 
+  className="w-12 h-12 sm:w-16 sm:h-16 object-contain" 
+/>
           </div>
           <h2 className="text-2xl sm:text-4xl font-poppins font-bold text-gray-800 mb-3 sm:mb-4">
             Create your account

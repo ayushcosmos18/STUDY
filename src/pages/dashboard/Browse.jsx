@@ -4,6 +4,9 @@ import { getUserProfile } from "../../services/userService";
 import { useAuth } from "../../hooks/useAuth";
 import PreviewModal from "../../components/ui/PreviewModal";
 
+import { checkAccess } from "../../services/uploadService";
+import { createAccessRequest } from "../../services/notificationService";
+
 export default function Browse() {
   const [uploads, setUploads] = useState([]);
   const [filteredUploads, setFilteredUploads] = useState([]);
@@ -172,6 +175,26 @@ export default function Browse() {
   const getUniqueSubjects = () => {
     const subjects = uploads.map(u => u.subject).filter(Boolean);
     return [...new Set(subjects)].sort();
+  };
+
+ const handleRequestAccess = async (upload) => {
+    if (!currentUser) {
+      alert("Please log in to request access.");
+      return;
+    }
+    
+    try {
+      await createAccessRequest(
+        upload.id, 
+        upload.fileName, 
+        upload.uploadedBy, 
+        currentUser.uid, 
+        userProfile?.displayName || currentUser.email
+      );
+      alert("Request sent successfully!");
+    } catch (err) {
+      alert("Could not send request: " + err.message);
+    }
   };
 
   if (loading) {
@@ -537,31 +560,61 @@ export default function Browse() {
                   </div>
                 )}
 
-                {/* Actions */}
-                <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3">
-                  <button
-                    onClick={() => handlePreview(upload)}
-                    className="flex-1 bg-gradient-to-r from-blue-500 to-purple-600 text-white py-2 px-4 rounded-lg hover:shadow-lg transition-all duration-200 font-medium text-sm"
-                  >
-                    Preview
-                  </button>
-                  <button
-                    onClick={() => handleDownload(upload.downloadURL, upload.fileName)}
-                    className="flex-1 bg-gradient-to-r from-cyan-500 to-blue-600 text-white py-2 px-4 rounded-lg hover:shadow-lg transition-all duration-200 font-medium text-sm"
-                  >
-                    Download
-                  </button>
-                  <button className="p-2 text-gray-400 hover:text-red-500 transition-colors self-center sm:self-auto">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                    </svg>
-                  </button>
-                  <button className="p-2 text-gray-400 hover:text-blue-500 transition-colors">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                    </svg>
-                  </button>
-                </div>
+                {/* Actions Footer */}
+<div className="flex flex-col sm:flex-row items-center gap-3 mt-4">
+  
+  {/* Main Action Buttons Container - Grows to fill space */}
+  <div className="flex flex-1 w-full gap-3">
+    {checkAccess(upload, currentUser?.uid) ? (
+      // HAS ACCESS: Show Preview & Download
+      <>
+        <button
+          onClick={() => handlePreview(upload)}
+          className="flex-1 bg-gradient-to-r from-blue-500 to-purple-600 text-white py-2 px-3 rounded-lg hover:shadow-lg transition-all duration-200 font-medium text-sm"
+        >
+          Preview
+        </button>
+        <button
+          onClick={() => handleDownload(upload.downloadURL, upload.fileName)}
+          className="flex-1 bg-gradient-to-r from-cyan-500 to-blue-600 text-white py-2 px-3 rounded-lg hover:shadow-lg transition-all duration-200 font-medium text-sm"
+        >
+          Download
+        </button>
+      </>
+    ) : (
+      // NO ACCESS: Show Request Button
+      <button
+        onClick={() => handleRequestAccess(upload)}
+        className="flex-1 bg-amber-500 text-white py-2 px-3 rounded-lg hover:bg-amber-600 transition-all font-medium text-sm flex items-center justify-center gap-2 shadow-sm"
+      >
+        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+        Request Access
+      </button>
+    )}
+  </div>
+
+  {/* Icon Buttons Container - Fixed size, stays on right */}
+  <div className="flex items-center gap-1 shrink-0 self-end sm:self-center">
+    <button 
+      className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors"
+      title="Like"
+    >
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+      </svg>
+    </button>
+    <button 
+      className="p-2 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-full transition-colors"
+      title="Bookmark"
+    >
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+      </svg>
+    </button>
+  </div>
+</div>
 
                 {/* File Size */}
                 <div className="mt-3 text-xs text-gray-500">

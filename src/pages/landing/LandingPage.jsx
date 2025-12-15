@@ -19,9 +19,11 @@ export default function LandingPage() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center p-4 sm:p-8">
         <div className="text-center">
-          <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-2xl sm:rounded-3xl flex items-center justify-center mx-auto mb-4">
-            <span className="text-white font-bold text-lg sm:text-2xl">S</span>
-          </div>
+          <img 
+  src="/fvcn.png" 
+  alt="Study Vault Logo" 
+  className="w-10 h-10 sm:w-12 sm:h-12 object-contain" 
+/>
           <div className="animate-spin rounded-full h-6 w-6 sm:h-8 sm:w-8 border-b-2 border-cyan-500 mx-auto mb-4"></div>
           <p className="text-base sm:text-lg text-gray-600">Redirecting to dashboard...</p>
         </div>
@@ -36,9 +38,11 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between py-4 sm:py-6">
             <div className="flex items-center space-x-3 sm:space-x-4">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-xl sm:rounded-2xl flex items-center justify-center">
-                <span className="text-white font-bold text-lg sm:text-xl">S</span>
-              </div>
+              <img 
+  src="/fvcn.png" 
+  alt="Study Vault Logo" 
+  className="w-10 h-10 sm:w-12 sm:h-12 object-contain" 
+/>
               <h1 className="text-xl sm:text-2xl font-poppins font-bold text-gradient">
                 Study Vault
               </h1>
@@ -179,9 +183,11 @@ export default function LandingPage() {
         <div className="max-w-6xl lg:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-center mb-6 sm:mb-8">
             <div className="flex items-center space-x-3 sm:space-x-4">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg sm:rounded-xl flex items-center justify-center">
-                <span className="text-white font-bold text-base sm:text-lg">S</span>
-              </div>
+              <img 
+  src="/fvcn.png" 
+  alt="Study Vault Logo" 
+  className="w-10 h-10 sm:w-12 sm:h-12 object-contain" 
+/>
               <span className="text-lg sm:text-xl lg:text-2xl font-semibold">Study Vault</span>
             </div>
           </div>
